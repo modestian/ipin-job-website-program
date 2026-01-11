@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 我的申请记录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- 引入axios库 -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* 顶部功能区（统一风格） */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .top-nav .nav-links a,
+        .top-nav .operation-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        .top-nav .nav-links a:hover {
+            color: #fff;
+        }
+        .top-nav .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s;
+        }
+        .top-nav .nav-links a:hover::after {
+            width: 100%;
+        }
+        .top-nav .operation-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .top-nav .operation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* 头部操作区 */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            padding: 8px 15px;
+            background-color: rgba(44, 62, 80, 0.8);
+            border-radius: 30px;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+        }
+        .back-btn:hover {
+            background-color: rgba(44, 62, 80, 1);
+            transform: translateY(-2px);
+        }
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            width: 300px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(52, 152, 219, 0.3);
+            width: 350px;
+        }
+
+        .search-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 申请列表容器 */
+        .application-list-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+            padding: 15px 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+
+        .application-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+            transition: background-color 0.2s;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .application-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .application-item:last-child {
+            border-bottom: none;
+        }
+
+        .application-id {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .job-name {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .submit-date {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .application-result {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .result-pending {
+            background-color: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+        }
+
+        .result-approved {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+
+        .result-rejected {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .application-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.view:hover {
+            color: #3498db;
+            border-color: #3498db;
+        }
+
+        .action-btn.cancel:hover {
+            color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 空状态样式 */
+        .no-applications {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .no-applications i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .no-applications p {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        /* 分页控件 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .page-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 992px) {
+            .list-header, .application-item {
+                grid-template-columns: 1fr 2fr 2fr 1fr;
+            }
+
+            .list-header div:nth-child(2),
+            .application-item div:nth-child(2) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                padding: 15px 20px;
+            }
+
+            .top-nav .nav-links {
+                gap: 15px;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .search-input:focus {
+                width: 250px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .list-header, .application-item {
+                grid-template-columns: 1fr 2fr 1fr;
+                font-size: 14px;
+            }
+
+            .list-header div:nth-child(3),
+            .application-item div:nth-child(3) {
+                display: none;
+            }
+
+            .search-input {
+                width: 180px;
+            }
+
+            .search-input:focus {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部功能区（统一风格） -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+        <a href="../homepage/jobseeker_homepage.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="container">
+    <div class="header-actions">
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="搜索申请编号、职位名称、申请结果...">
+            <button class="search-btn">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+    </div>
+
+    <div class="application-list-container">
+        <div class="list-header">
+            <div>申请编号</div>
+            <div>职位名称</div>
+            <div>提交日期</div>
+            <div>申请结果</div>
+            <div>操作</div>
+        </div>
+        <div id="applicationList"></div>
+    </div>
+
+    <!-- 分页控件 -->
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const pageSize = 10;
+    let totalApplications = 0;
+    let totalPages = 0;
+
+    async function loadApplications(page = 1, search = '') {
+        try {
+            const params = {
+                page: page,
+                pageSize: pageSize
+            };
+            if (search) {
+                params.search = search;
+            }
+
+            const response = await axios.get('../JobApplyApiServlet', {
+                params: params
+            });
+
+            const result = response.data;
+            if (result.code === 200) {
+                const data = result.data;
+                renderApplications(data.data);
+                totalApplications = data.total;
+                totalPages = data.totalPages;
+                currentPage = data.page;
+                renderPagination();
+            } else {
+                renderApplications([]);
+                alert('加载数据失败: ' + result.message);
+            }
+        } catch (error) {
+            renderApplications([]);
+            if (error.response) {
+                // 请求已发出，服务器返回状态码不在 2xx 范围内
+                alert('加载数据失败: ' + (error.response.data.message || `HTTP ${error.response.status}`));
+            } else if (error.request) {
+                // 请求已发出但没有收到响应
+                alert('加载数据失败: 网络错误，请检查您的连接');
+            } else {
+                // 其他错误
+                alert('加载数据失败: ' + error.message);
+            }
+        }
+    }
+
+    function renderApplications(applications) {
+        const list = document.getElementById('applicationList');
+        list.innerHTML = '';
+        if (!applications || applications.length === 0) {
+            list.innerHTML = '<div class="no-applications"><i class="fas fa-file-alt"></i><p>暂无申请记录</p></div>';
+            return;
+        }
+        applications.forEach(item => {
+            const applyDate = item.applyDate ? new Date(item.applyDate).toLocaleDateString() : '';
+            const stateClass = getStateClass(item.applyState);
+            // 只有待处理或已拒绝状态可以撤销
+            const canCancel = item.applyState === 0 || item.applyState === 2;
+            // 鼠标样式
+            const cancelCursor = canCancel ? 'pointer' : 'not-allowed';
+
+            list.innerHTML += `
+            <div class="application-item">
+                <div class="application-id">${item.applyId}</div>
+                <div class="job-name">${item.jobName || '未知职位'}</div>
+                <div class="submit-date">${applyDate}</div>
+                <div>
+                    <span class="application-result ${stateClass}">${item.applyStateText}</span>
+                </div>
+                <div class="application-actions">
+                    <button class="action-btn view" title="查看详情" onclick="viewApplication('${item.applyId}', '${item.jobName}')"><i class="fas fa-eye"></i></button>
+                    ${canCancel ? `<button class="action-btn cancel" title="撤销申请" style="cursor: ${cancelCursor};" onclick="cancelApplication('${item.applyId}', '${item.jobName}')"><i class="fas fa-times"></i></button>` : ''}
+                </div>
+            </div>
+            `;
+        });
+    }
+
+    function getStateClass(applyState) {
+        switch (applyState) {
+            case 0: return 'result-pending';
+            case 1: return 'result-approved';
+            case 2: return 'result-rejected';
+            default: return 'result-pending';
+        }
+    }
+
+    function renderPagination() {
+        const pager = document.getElementById('pagination');
+        pager.innerHTML = '';
+        if (totalPages <= 0) {
+            pager.innerHTML = '<span style="color: rgba(255,255,255,0.7)">暂无数据</span>';
+            return;
+        }
+
+        // 上一页按钮
+        pager.innerHTML += `<button class="page-btn" id="prevPage" ${currentPage === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i></button>`;
+
+        // 页码按钮
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, startPage + 4);
+
+        for (let i = startPage; i <= endPage; i++) {
+            pager.innerHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}">${i}</button>`;
+        }
+
+        // 下一页按钮
+        pager.innerHTML += `<button class="page-btn" id="nextPage" ${currentPage === totalPages ? 'disabled' : ''}><i class="fas fa-chevron-right"></i></button>`;
+
+        // 绑定事件
+        document.querySelectorAll('.page-btn').forEach((btn, idx) => {
+            if (btn.id === 'prevPage') {
+                btn.onclick = () => { if (currentPage > 1) loadApplications(currentPage - 1, document.querySelector('.search-input').value); };
+            } else if (btn.id === 'nextPage') {
+                btn.onclick = () => { if (currentPage < totalPages) loadApplications(currentPage + 1, document.querySelector('.search-input').value); };
+            } else if (!isNaN(parseInt(btn.textContent))) {
+                const pageNum = parseInt(btn.textContent);
+                btn.onclick = () => { loadApplications(pageNum, document.querySelector('.search-input').value); };
+            }
+        });
+    }
+
+    function viewApplication(applyId, jobName) {
+        // 跳转到申请详情页
+        window.location.href = `jobseeker_myApplication_detail.html?id=${encodeURIComponent(applyId)}&job=${encodeURIComponent(jobName)}`;
+    }
+
+    async function cancelApplication(applyId, jobName) {
+        if (confirm(`确定要取消申请 ${jobName}（申请编号：${applyId}）吗？`)) {
+            try {
+                const response = await axios.delete('/ipin_war/JobApplyApiServlet?applyId=' + applyId);
+                const result = response.data;
+                if (result.code === 200) {
+                    alert('取消申请成功');
+                    loadApplications(currentPage, document.querySelector('.search-input').value);
+                } else {
+                    alert('取消申请失败: ' + result.message);
+                }
+            } catch (error) {
+                if (error.response) {
+                    alert('取消申请失败: ' + (error.response.data.message || `HTTP ${error.response.status}`));
+                } else if (error.request) {
+                    alert('取消申请失败: 网络错误，请检查您的连接');
+                } else {
+                    alert('取消申请失败: ' + error.message);
+                }
+            }
+        }
+    }
+
+    // 搜索功能
+    const searchInput = document.querySelector('.search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    function handleSearch() {
+        const searchTerm = searchInput.value.trim();
+        loadApplications(1, searchTerm);
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadApplications();
+    });
+</script>
+</body>
+</html>

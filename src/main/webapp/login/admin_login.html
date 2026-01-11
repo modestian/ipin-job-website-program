@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 管理端登录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(105, 105, 105, 0.6), rgba(169, 169, 169, 0.5)),
+            url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 新增的粒子动画背景 */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .login-container {
+            width: 450px;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: all 0.5s ease;
+
+        }
+
+        .login-container:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            transform: perspective(1000px) translateY(-5px);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo h1::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 3px;
+        }
+
+        .logo p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .captcha-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        #captcha {
+            flex: 1;
+        }
+
+        .captcha-img {
+            width: 120px;
+            height: 48px;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .captcha-img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .register-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .register-link a:hover {
+            color: #2ecc71;
+            text-decoration: underline;
+        }
+
+        .security-tip {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        /* 错误提示样式 */
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+            padding: 10px;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-radius: 6px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .success-message {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            animation: fadeIn 0.5s;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 返回按钮样式 */
+        .back-to-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .home-link {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .home-link:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+            transform: translateX(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .home-link i {
+            margin-right: 8px;
+            transition: all 0.3s;
+        }
+
+        .home-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .login-container {
+                width: 90%;
+                padding: 30px 20px;
+            }
+
+            .logo h1 {
+                font-size: 28px;
+            }
+
+            input {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 粒子动画背景 -->
+<div class="particles" id="particles"></div>
+
+<div class="login-container">
+    <div class="back-to-home">
+        <a href="../index.html" class="home-link">
+            <i class="fas fa-arrow-left"></i> 返回主页
+        </a>
+    </div>
+
+    <div class="logo">
+        <h1>iPin爱聘</h1>
+        <p>企业/管理员登录入口</p>
+    </div>
+
+    <form id="loginForm" method="post" action="/ipin_war/UserLoginServlet">
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="loginSuccess" class="success-message" style="display: none;">
+            登录成功！正在跳转...
+        </div>
+
+        <div class="form-group">
+            <label for="username"><i class="fas fa-user"></i> 用户名</label>
+            <input type="text" id="username" name="username" placeholder="请输入管理员账号" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password"><i class="fas fa-lock"></i> 密码</label>
+            <input type="password" id="password" name="password" placeholder="请输入密码" required>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-shield-alt"></i> 验证码</label>
+            <div class="captcha-group">
+                <input type="text" id="captcha" name="captcha" placeholder="请输入验证码" required>
+                <div class="captcha-img" id="captchaImg">点击刷新</div>
+            </div>
+            <div class="error-message" id="captchaError" style="display: none;">验证码错误！</div>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i> 登 录
+        </button>
+
+        <div class="register-link">
+            需申请企业人员账号？<a href="../register/admin_apply.html">立即注册</a>
+        </div>
+
+        <div class="security-tip">
+            <i class="fas fa-info-circle"></i> 提示：仅企业管理员或平台管理员可登录
+        </div>
+    </form>
+</div>
+
+<script>
+    // 创建粒子动画
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 30;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            // 随机大小
+            const size = Math.random() * 10 + 5;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            // 随机位置
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.bottom = `-${size}px`;
+
+            // 随机动画延迟和持续时间
+            const delay = Math.random() * 15;
+            const duration = 10 + Math.random() * 20;
+            particle.style.animationDelay = `${delay}s`;
+            particle.style.animationDuration = `${duration}s`;
+
+            particlesContainer.appendChild(particle);
+        }
+    }
+
+    window.onload = function() {
+        createParticles();
+
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        const success = params.get('success');
+        const logout = params.get('logout');
+
+        const errorDiv = document.getElementById('errorMessage');
+        const successDiv = document.getElementById('loginSuccess');
+
+        if (error) {
+            let msg = '';
+            switch(error) {
+                case 'nouser': msg = '用户不存在，请先注册'; break;
+                case 'pwd': msg = '密码错误'; break;
+                case 'empty': msg = '用户名和密码不能为空'; break;
+                case 'disabled': msg = '用户账号已被禁用'; break;
+                case 'needlogin': msg = '请先登录'; break;
+                case 'timeout': msg = '登录已超时，请重新登录'; break;
+                case 'unauthorized': msg = '无权限访问该页面'; break;
+                case 'system': msg = '系统繁忙，请稍后再试'; break;
+                default: msg = '登录失败，请重试';
+            }
+            errorDiv.innerText = msg;
+            errorDiv.style.display = 'block';
+        }
+
+        if (success === '1') {
+            successDiv.innerText = '注册成功，请登录';
+            successDiv.style.display = 'block';
+        }
+
+        if (logout === '1') {
+            successDiv.innerText = '您已成功退出登录';
+            successDiv.style.display = 'block';
+        }
+    }
+
+    // 生成随机验证码（4位数字和大写字母）
+    function generateCaptcha() {
+        const chars = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        let captcha = '';
+        for (let i = 0; i < 4; i++) {  // 保持4位验证码
+            captcha += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return captcha;
+    }
+
+    // 渲染验证码
+    function renderCaptcha() {
+        const captchaImg = document.getElementById('captchaImg');
+        const captcha = generateCaptcha();
+        captchaImg.innerHTML = captcha;
+        // 随机渐变背景色
+        const colors = [
+            'linear-gradient(45deg, #3498db, #2ecc71)',
+            'linear-gradient(45deg, #9b59b6, #e74c3c)',
+            'linear-gradient(45deg, #f39c12, #e74c3c)',
+            'linear-gradient(45deg, #1abc9c, #3498db)'
+        ];
+        captchaImg.style.background = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // 初始化验证码
+    renderCaptcha();
+    // 点击刷新验证码
+    document.getElementById('captchaImg').addEventListener('click', renderCaptcha);
+
+    // 登录表单提交
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const captchaInput = document.getElementById('captcha').value;
+        const captchaCode = document.getElementById('captchaImg').innerHTML;
+
+        // 隐藏之前的错误信息
+        document.getElementById('errorMessage').style.display = 'none';
+        document.getElementById('captchaError').style.display = 'none';
+
+        // 前端验证
+        if (!username || !password) {
+            e.preventDefault();
+            document.getElementById('errorMessage').innerText = '用户名和密码不能为空';
+            document.getElementById('errorMessage').style.display = 'block';
+            return;
+        }
+
+        if (captchaInput.toUpperCase() !== captchaCode) {
+            e.preventDefault();
+            document.getElementById('captchaError').style.display = 'block';
+            renderCaptcha();
+            return;
+        }
+
+        // 验证通过，显示登录中状态
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+        loginBtn.disabled = true;
+    });
+</script>
+</body>
+</html>

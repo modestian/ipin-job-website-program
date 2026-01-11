@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPin爱聘 - 编辑简历</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== 通用样式保留 ===== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+    body{min-height:100vh;background:url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center/cover;position:relative;display:flex;}
+    body::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:0;}
+
+    /* ===== 背景粒子保留 ===== */
+    .particles{position:absolute;inset:0;overflow:hidden;z-index:1;}
+    .particle{position:absolute;width:4px;height:4px;background:#3498db;border-radius:50%;opacity:.4;animation:float 12s linear infinite;}
+    @keyframes float{0%{transform:translateY(100vh) scale(0);}100%{transform:translateY(-20vh) scale(1);}}
+
+    /* ===== 顶部导航（统一成主页风格） ===== */
+    .top-nav{
+      position:fixed;top:0;left:0;right:0;height:70px;
+      background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+      color:#fff;z-index:200;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 40px;backdrop-filter:blur(10px);
+      box-shadow:0 4px 30px rgba(0,0,0,.1);
+      border-bottom:1px solid rgba(255,255,255,.1);
+    }
+    .top-nav .logo{
+      font-size:28px;font-weight:bold;letter-spacing:1px;
+      background:linear-gradient(90deg,#3498db,#2ecc71);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .nav-links{display:flex;gap:30px;}
+    .nav-link{color:rgba(255,255,255,.8);text-decoration:none;font-size:16px;position:relative;padding:5px 0;transition:.3s;}
+    .nav-link:hover{color:#fff;}
+    .nav-link::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,#3498db,#2ecc71);transition:.3s;}
+    .nav-link:hover::after{width:100%;}
+    .nav-link i{margin-right:5px;}
+
+    /* ===== 其余样式保持不变 ===== */
+    .main-content{flex:1;padding:90px 40px 40px;position:relative;z-index:2;}
+    .resume-edit-container{background:rgba(255,255,255,.9);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.2);padding:30px;max-width:900px;margin:0 auto;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);}
+    .edit-nav{width:200px;position:fixed;background:rgba(236,240,241,.9);border-radius:8px;padding:15px;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+    .edit-nav-item{padding:12px 15px;margin:5px 0;border-radius:6px;cursor:pointer;transition:all .3s;font-weight:500;color:#2c3e50;}
+    .edit-nav-item:hover{background:rgba(52,152,219,.1);color:#3498db;}
+    .edit-nav-item.active{background:#3498db;color:#fff;}
+    .edit-content{margin-left:220px;padding:20px;}
+    .edit-section{margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid #eee;}
+    .section-title{font-size:22px;color:#3498db;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid #3498db;}
+    .form-group{margin-bottom:20px;}
+    .form-label{display:block;margin-bottom:8px;font-weight:500;color:#2c3e50;}
+    .form-control{width:100%;padding:12px 15px;border:1px solid #ddd;border-radius:6px;font-size:15px;transition:border .3s;}
+    .form-control:focus{border-color:#3498db;outline:none;}
+    .form-select{width:100%;padding:12px 15px;border:1px solid #ddd;border-radius:6px;font-size:15px;background:#fff;}
+    .btn{padding:12px 24px;border-radius:6px;font-size:15px;font-weight:500;cursor:pointer;transition:all .3s;}
+    .btn-primary{background:#3498db;color:#fff;border:none;}
+    .btn-primary:hover{background:#2980b9;}
+    .btn-outline{background:transparent;border:1px solid #3498db;color:#3498db;}
+    .btn-outline:hover{background:rgba(52,152,219,.1);}
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes zoomIn{from{transform:scale(.9)}to{transform:scale(1)}}
+    .delete-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      min-width: 0;
+      min-height: 0;
+      width: auto;
+      height: auto;
+      /* 可根据需要调整 */
+    }
+  </style>
+</head>
+<body>
+<!-- 背景粒子 -->
+<div class="particles" id="particles"></div>
+
+<!-- 统一顶部导航 -->
+<div class="top-nav">
+  <div class="logo">iPin爱聘</div>
+  <div class="nav-links">
+    <a href="jobseeker_resume_displayInList.html" class="nav-link"><i class="fas fa-list"></i> 简历列表</a>
+  </div>
+</div>
+
+<!-- 原有主内容区（未改动） -->
+<div class="main-content">
+  <div class="resume-edit-container">
+    <div class="edit-nav">
+      <div class="edit-nav-item active" data-section="basic-info">个人信息</div>
+      <div class="edit-nav-item" data-section="work-experience">工作/项目经历</div>
+      <div class="edit-nav-item" data-section="skills">个人技能</div>
+      <div class="edit-nav-item" data-section="education-experience">教育经历</div>
+    </div>
+
+    <div class="edit-content">
+      <!-- 以下所有内容保持与原文件一致，省略展示 -->
+      <!-- 基本信息 -->
+      <div class="edit-section" id="basic-info">
+        <h2 class="section-title">个人信息</h2>
+        <div class="form-group">
+          <label class="form-label">真实姓名</label>
+          <input type="text" class="form-control" name="realname" id="realname" placeholder="自动获取" readonly style="background-color: #f5f5f5;">
+          <small style="color: #666; font-size: 12px;">真实姓名将根据您的账户信息自动设置</small>
+        </div>
+        <div class="form-group">
+          <label class="form-label">性别</label>
+          <select class="form-select" name="gender" id="gender">
+            <option value="">请选择性别</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">出生日期</label>
+          <input type="date" class="form-control" name="birthday" id="birthday">
+        </div>
+        <div class="form-group">
+          <label class="form-label">现居地</label>
+          <input type="text" class="form-control" name="currentLocation" id="currentLocation" placeholder="例如：北京市海淀区">
+        </div>
+        <div class="form-group">
+          <label class="form-label">户籍地</label>
+          <input type="text" class="form-control" name="residentLocation" id="residentLocation" placeholder="例如：江苏省南京市">
+        </div>
+        <div class="form-group">
+          <label class="form-label">联系电话</label>
+          <input type="tel" class="form-control" name="phone" id="phone" placeholder="请输入手机号码">
+        </div>
+        <div class="form-group">
+          <label class="form-label">邮箱</label>
+          <input type="email" class="form-control" name="email" id="email" placeholder="自动获取" readonly style="background-color: #f5f5f5;">
+          <small style="color: #666; font-size: 12px;">邮箱将根据您的账户信息自动设置</small>
+        </div>
+        <div class="form-group">
+          <label class="form-label">求职意向</label>
+          <input type="text" class="form-control" name="intention" id="intention" placeholder="例如：Java高级开发工程师">
+        </div>
+        <div class="form-group">
+          <label class="form-label">经验总结</label>
+          <textarea class="form-control" name="experienceSummary" id="experienceSummary" rows="4" placeholder="请简要描述您的工作经验和技能特长"></textarea>
+        </div>
+      </div>
+
+      <!-- 工作/项目经历 -->
+      <div class="edit-section" id="work-experience">
+        <h2 class="section-title">工作/项目经历</h2>
+        <div id="work-experience-container"></div>
+        <button type="button" class="btn btn-outline" id="add-work-experience">
+          <i class="fas fa-plus"></i> 添加经历
+        </button>
+      </div>
+
+      <!-- 个人技能 -->
+      <div class="edit-section" id="skills">
+        <h2 class="section-title">个人技能</h2>
+        <div id="skills-container"></div>
+        <button type="button" class="btn btn-outline" id="add-skill">
+          <i class="fas fa-plus"></i> 添加技能
+        </button>
+      </div>
+
+      <!-- 教育经历 -->
+      <div class="edit-section" id="education-experience">
+        <h2 class="section-title">教育经历</h2>
+        <div id="education-experience-container"></div>
+        <button type="button" class="btn btn-outline" id="add-education-experience">
+          <i class="fas fa-plus"></i> 添加教育经历
+        </button>
+      </div>
+
+      <div class="form-group" style="text-align:center;margin-top:40px;">
+        <button type="button" class="btn btn-primary" id="save-resume">保存简历</button>
+        <button type="button" class="btn btn-outline" id="preview-resume">预览简历</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 以下模板及脚本保持原样，未做任何逻辑改动 -->
+<!-- work-experience-template / skill-template / education-experience-template 均与原来一致 -->
+<script>
+  // 粒子背景
+  const particles = document.getElementById('particles');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDelay = Math.random() * 12 + 's';
+    p.style.opacity = Math.random() * 0.6 + 0.2;
+    particles.appendChild(p);
+  }
+
+  // 编辑导航点击事件
+  document.querySelectorAll('.edit-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      // 更新活动状态
+      document.querySelectorAll('.edit-nav-item').forEach(nav => {
+        nav.classList.remove('active');
+      });
+      this.classList.add('active');
+
+      // 滚动到对应部分
+      const sectionId = this.getAttribute('data-section');
+      document.getElementById(sectionId).scrollIntoView({
+        behavior: 'smooth'
+      });
+    });
+  });
+
+  // 页面加载时检查是否是编辑模式
+  window.addEventListener('load', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const resumeId = urlParams.get('id');
+
+    // 获取当前用户信息并填充表单
+    loadCurrentUserInfo();
+
+    if (resumeId) {
+      // 编辑模式，加载现有简历数据
+      loadResumeData(resumeId);
+    } else {
+      // 新建模式，添加默认的表单项
+      // 先清空容器，防止重复
+      document.getElementById('work-experience-container').innerHTML = '';
+      document.getElementById('skills-container').innerHTML = '';
+      document.getElementById('education-experience-container').innerHTML = '';
+      // 添加默认项
+      document.getElementById('add-work-experience').click();
+      document.getElementById('add-skill').click();
+      document.getElementById('add-education-experience').click();
+    }
+  });
+
+  // 修复添加经历按钮
+  let workExperienceCount = 0;
+  document.getElementById('add-work-experience').addEventListener('click', function() {
+    workExperienceCount++;
+    const template = document.getElementById('work-experience-template').innerHTML;
+    const newItem = document.createElement('div');
+    newItem.className = 'work-experience-item';
+    newItem.innerHTML = template.replace(/1/g, workExperienceCount);
+    document.getElementById('work-experience-container').appendChild(newItem);
+    // 添加删除事件
+    newItem.querySelector('.remove-experience').addEventListener('click', function() {
+      newItem.remove();
+    });
+  });
+
+  // 修复添加技能按钮
+  let skillCount = 0;
+  document.getElementById('add-skill').addEventListener('click', function() {
+    skillCount++;
+    const template = document.getElementById('skill-template').innerHTML;
+    const newItem = document.createElement('div');
+    newItem.className = 'skill-item';
+    newItem.innerHTML = template.replace(/1/g, skillCount);
+    // 设置自动生成的技能编号（如有）
+    const skillIdField = newItem.querySelector('input[name="skill_id[]"]');
+    if (skillIdField) skillIdField.value = 'SK' + String(skillCount).padStart(4, '0');
+    document.getElementById('skills-container').appendChild(newItem);
+    // 添加删除事件
+    newItem.querySelector('.remove-skill').addEventListener('click', function() {
+      newItem.remove();
+    });
+  });
+
+  // 修复添加教育经历按钮
+  let educationExperienceCount = 0;
+  document.getElementById('add-education-experience').addEventListener('click', function() {
+    educationExperienceCount++;
+    const template = document.getElementById('education-experience-template').innerHTML;
+    const newItem = document.createElement('div');
+    newItem.className = 'education-experience-item';
+    newItem.innerHTML = template.replace(/1/g, educationExperienceCount);
+    document.getElementById('education-experience-container').appendChild(newItem);
+    // 添加删除事件
+    newItem.querySelector('.remove-experience').addEventListener('click', function() {
+      newItem.remove();
+    });
+  });
+
+  // 保存简历
+  document.getElementById('save-resume').addEventListener('click', async function() {
+    try {
+      // 获取基本信息（realname和email已自动填充）
+      const realname = document.getElementById('realname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const gender = document.getElementById('gender').value;
+      const birthday = document.getElementById('birthday').value;
+      const currentLocation = document.getElementById('currentLocation').value.trim();
+      const residentLocation = document.getElementById('residentLocation').value.trim();
+      const intention = document.getElementById('intention').value.trim();
+      const experienceSummary = document.getElementById('experienceSummary').value.trim();
+
+      console.log('获取到的基本信息:', {
+        realname, email, phone, gender, birthday,
+        currentLocation, residentLocation, intention, experienceSummary
+      });
+
+      // 收集工作经历
+      const workExperiences = [];
+      document.querySelectorAll('.work-experience-item').forEach((item, index) => {
+        const company = item.querySelector('input[name="experience_company[]"]').value.trim();
+        const title = item.querySelector('input[name="experience_title[]"]').value.trim();
+        const startDate = item.querySelector('input[name="experience_start_date[]"]').value;
+        const endDate = item.querySelector('input[name="experience_end_date[]"]').value;
+        const description = item.querySelector('textarea[name="experience_description[]"]').value.trim();
+
+        if (company || title || description) {
+          workExperiences.push({
+            company: company || '无',
+            title: title || '无',
+            startDate: startDate || null,
+            endDate: endDate || null,
+            description: description || '无'
+          });
+        }
+      });
+
+      // 收集技能信息
+      const skills = [];
+      document.querySelectorAll('.skill-item').forEach((item, index) => {
+        const skillName = item.querySelector('input[name="skill_name[]"]').value.trim();
+        const level = item.querySelector('select[name="skill_level[]"]').value;
+
+        if (skillName && level) {
+          skills.push({
+            skillName: skillName,
+            level: level
+          });
+        }
+      });
+
+      // 收集教育经历
+      const educations = [];
+      document.querySelectorAll('.education-experience-item').forEach((item, index) => {
+        const school = item.querySelector('input[name="education_school[]"]').value.trim();
+        const major = item.querySelector('input[name="education_major[]"]').value.trim();
+        const degree = item.querySelector('select[name="education_degree[]"]').value;
+        const startDate = item.querySelector('input[name="education_start_date[]"]').value;
+        const endDate = item.querySelector('input[name="education_end_date[]"]').value;
+
+        if (school || major || degree) {
+          educations.push({
+            school: school || '无',
+            major: major || '无',
+            degree: degree || '无',
+            startDate: startDate || null,
+            endDate: endDate || null
+          });
+        }
+      });
+
+      // 使用URL编码格式
+      const formData = new URLSearchParams();
+
+      // 检查是否是编辑模式
+      const urlParams = new URLSearchParams(window.location.search);
+      const resumeId = urlParams.get('id');
+      if (resumeId) {
+        formData.append('resumeId', resumeId);
+      }
+
+      // 确保所有字段都被正确添加到URLSearchParams中（realname和email由后端自动获取）
+      formData.append('phone', phone || '无');
+      formData.append('gender', gender || '其他');
+      formData.append('birthday', birthday || '');
+      formData.append('currentLocation', currentLocation || '无');
+      formData.append('residentLocation', residentLocation || '无');
+      formData.append('intention', intention || '无');
+      formData.append('experienceSummary', experienceSummary || '无');
+
+      // 调试：打印URLSearchParams内容
+      console.log('URLSearchParams内容:');
+      for (let [key, value] of formData.entries()) {
+        console.log(key + ': ' + value);
+      }
+
+      // 发送基本信息保存请求
+      console.log('发送基本信息:', {
+        realname: realname,
+        email: email,
+        phone: phone,
+        gender: gender,
+        birthday: birthday,
+        currentLocation: currentLocation,
+        residentLocation: residentLocation,
+        intention: intention,
+        experienceSummary: experienceSummary
+      });
+
+      const basicResponse = await fetch('../ResumeApiServlet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData.toString()
+      });
+
+      const basicResult = await basicResponse.json();
+      console.log('基本信息保存结果:', basicResult);
+      if (!basicResult.success) {
+        throw new Error('基本信息保存失败: ' + basicResult.message);
+      }
+
+      // 获取新创建的简历ID
+      const newResumeId = basicResult.resumeId;
+
+      // 发送工作经历保存请求
+      if (workExperiences.length > 0) {
+        const experienceData = new URLSearchParams();
+        experienceData.append('resumeId', newResumeId);
+        experienceData.append('experiences', JSON.stringify(workExperiences));
+
+        const experienceResponse = await fetch('../ResumeExperienceApiServlet', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: experienceData.toString()
+        });
+
+        const experienceResult = await experienceResponse.json();
+        if (!experienceResult.success) {
+          console.warn('工作经历保存失败: ' + experienceResult.message);
+        }
+      }
+
+      // 发送技能信息保存请求
+      if (skills.length > 0) {
+        const skillData = new URLSearchParams();
+        skillData.append('resumeId', newResumeId);
+        skillData.append('skills', JSON.stringify(skills));
+
+        const skillResponse = await fetch('../ResumeSkillApiServlet', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: skillData.toString()
+        });
+
+        const skillResult = await skillResponse.json();
+        if (!skillResult.success) {
+          console.warn('技能信息保存失败: ' + skillResult.message);
+        }
+      }
+
+      // 发送教育经历保存请求
+      if (educations.length > 0) {
+        const educationData = new URLSearchParams();
+        educationData.append('resumeId', newResumeId);
+        educationData.append('educations', JSON.stringify(educations));
+
+        const educationResponse = await fetch('../ResumeEducationApiServlet', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: educationData.toString()
+        });
+
+        const educationResult = await educationResponse.json();
+        if (!educationResult.success) {
+          console.warn('教育经历保存失败: ' + educationResult.message);
+        }
+      }
+
+      alert('简历保存成功！');
+      window.location.href = 'jobseeker_resume_displayInList.html';
+
+    } catch (error) {
+      console.error('保存失败:', error);
+      alert('保存失败: ' + error.message);
+    }
+  });
+
+  // 预览简历
+  document.getElementById('preview-resume').addEventListener('click', function() {
+    // 检查是否是编辑模式
+    const urlParams = new URLSearchParams(window.location.search);
+    const resumeId = urlParams.get('id');
+
+    if (resumeId) {
+      // 编辑模式，跳转到详情页面
+      window.location.href = `jobseeker_resume_displayInDetail.html?id=${resumeId}`;
+    } else {
+      // 新建模式，提示用户先保存
+      alert('请先保存简历后再预览');
+    }
+  });
+
+  // 加载当前用户信息
+  async function loadCurrentUserInfo() {
+    try {
+      const response = await fetch('../ApplicantInfoServlet');
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        const userData = result.data;
+
+        // 填充真实姓名
+        const realname = userData.realname || userData.name || '未设置';
+        document.getElementById('realname').value = realname;
+        document.getElementById('realname').placeholder = realname;
+
+        // 填充邮箱
+        const email = userData.email || '未设置';
+        document.getElementById('email').value = email;
+        document.getElementById('email').placeholder = email;
+
+        console.log('用户信息已加载:', { realname, email });
+      } else {
+        console.error('获取用户信息失败:', result.message);
+        document.getElementById('realname').value = '获取失败';
+        document.getElementById('email').value = '获取失败';
+      }
+    } catch (error) {
+      console.error('加载用户信息失败:', error);
+      document.getElementById('realname').value = '获取失败';
+      document.getElementById('email').value = '获取失败';
+    }
+  }
+
+  // 加载简历数据
+  async function loadResumeData(resumeId) {
+    try {
+      const response = await fetch(`../ResumeApiServlet?resumeId=${resumeId}`);
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        // 填充表单数据
+        document.getElementById('realname').value = result.data.realname || '';
+        document.getElementById('email').value = result.data.email || '';
+        document.getElementById('phone').value = result.data.phone || '';
+        document.getElementById('gender').value = result.data.gender || '';
+        document.getElementById('currentLocation').value = result.data.currentLocation || '';
+        document.getElementById('residentLocation').value = result.data.residentLocation || '';
+        document.getElementById('intention').value = result.data.intention || '';
+        document.getElementById('experienceSummary').value = result.data.experienceSummary || '';
+
+        // 更新页面标题
+        document.title = 'iPin爱聘 - 编辑简历';
+
+        // 添加默认的表单项
+        document.getElementById('add-work-experience').click();
+        document.getElementById('add-skill').click();
+        document.getElementById('add-education-experience').click();
+      }
+    } catch (error) {
+      console.error('加载简历数据失败:', error);
+      alert('加载简历数据失败');
+    }
+  }
+</script>
+<!-- 工作/项目经历模板 -->
+<template id="work-experience-template">
+  <div class="work-experience-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+      <h3 style="color: #3498db;">经历 #1</h3>
+      <button type="button" class="btn btn-outline delete-btn remove-experience">
+        <i class="fas fa-times"></i> 删除
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">公司/项目名称</label>
+      <input type="text" class="form-control" name="experience_company[]" placeholder="例如：阿里巴巴/电商平台开发">
+    </div>
+    <div class="form-group">
+      <label class="form-label">职位/角色</label>
+      <input type="text" class="form-control" name="experience_title[]" placeholder="例如：Java开发工程师/项目负责人">
+    </div>
+    <div class="form-group">
+      <label class="form-label">时间</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="date" class="form-control" name="experience_start_date[]" style="flex: 1;">
+        <span style="line-height: 45px;">至</span>
+        <input type="date" class="form-control" name="experience_end_date[]" style="flex: 1;">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">描述</label>
+      <textarea class="form-control" name="experience_description[]" rows="3" placeholder="描述您的工作职责或项目内容"></textarea>
+    </div>
+  </div>
+</template>
+
+<!-- 个人技能模板 -->
+<template id="skill-template">
+  <div class="skill-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+      <h3 style="color: #3498db;">技能 #1</h3>
+      <button type="button" class="btn btn-outline delete-btn remove-skill">
+        <i class="fas fa-times"></i> 删除
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">技能名称</label>
+      <input type="text" class="form-control" name="skill_name[]" placeholder="例如：Java编程">
+    </div>
+    <div class="form-group">
+      <label class="form-label">技能水平</label>
+      <select class="form-select" name="skill_level[]">
+        <option value="">请选择</option>
+        <option value="精通">精通</option>
+        <option value="熟练">熟练</option>
+        <option value="掌握">掌握</option>
+        <option value="了解">了解</option>
+      </select>
+    </div>
+  </div>
+</template>
+
+<!-- 教育经历模板 -->
+<template id="education-experience-template">
+  <div class="education-experience-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+      <h3 style="color: #3498db;">教育经历 #1</h3>
+      <button type="button" class="btn btn-outline delete-btn remove-experience">
+        <i class="fas fa-times"></i> 删除
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">学校名称</label>
+      <input type="text" class="form-control" name="education_school[]" placeholder="例如：清华大学">
+    </div>
+    <div class="form-group">
+      <label class="form-label">专业</label>
+      <input type="text" class="form-control" name="education_major[]" placeholder="例如：计算机科学与技术">
+    </div>
+    <div class="form-group">
+      <label class="form-label">学历</label>
+      <select class="form-select" name="education_degree[]">
+        <option value="">请选择</option>
+        <option value="博士">博士</option>
+        <option value="硕士">硕士</option>
+        <option value="本科">本科</option>
+        <option value="大专">大专</option>
+        <option value="高中">高中</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">在校时间</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="date" class="form-control" name="education_start_date[]" style="flex: 1;">
+        <span style="line-height: 45px;">至</span>
+        <input type="date" class="form-control" name="education_end_date[]" style="flex: 1;">
+      </div>
+    </div>
+  </div>
+</template>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 职位详情</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 0;
+        }
+
+        .header {
+            background: #1565c0;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3));
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .logo::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>') no-repeat;
+            background-size: contain;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .user-info a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content {
+            padding: 25px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+        .detail-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin: 0 auto;
+            max-width: 1000px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .job-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            background: #1565c0;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-edit:hover {
+            background: #0d47a1;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .main-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .description {
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        .side-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+
+        .company-info {
+            margin-bottom: 25px;
+        }
+
+        .company-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .company-details {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-open {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-closed {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">iPin爱聘</div>
+        <div class="user-info">
+            <a href="corporate_position_displayInList.html">
+                <i class="fas fa-arrow-left"></i> 返回列表
+            </a>
+            <a href="../homepage/corporate_homepage.html">返回主页</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="detail-container">
+            <div id="loading" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> 正在加载职位详情...
+            </div>
+
+            <div id="error" class="error" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i> 加载失败，请稍后重试
+            </div>
+
+            <div id="content" style="display: none;">
+                <div class="detail-header">
+                    <div>
+                        <h1 class="job-title" id="jobTitle"></h1>
+                        <div class="job-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="jobLocation"></span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span id="jobSalary"></span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-users"></i>
+                                <span id="jobHiringNum"></span> 人
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span id="jobDeadline"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <a href="#" class="btn-edit" id="editBtn">
+                            <i class="fas fa-edit"></i> 编辑职位
+                        </a>
+                        <button class="btn-delete" id="deleteBtn">
+                            <i class="fas fa-trash"></i> 删除职位
+                        </button>
+                    </div>
+                </div>
+
+                <div class="detail-content">
+                    <div class="main-info">
+                        <div class="section">
+                            <h3 class="section-title">职位描述</h3>
+                            <div class="description" id="jobDescription"></div>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">职位要求</h3>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">招聘人数</span>
+                                    <span class="info-value" id="hiringNum"></span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">薪资范围</span>
+                                    <span class="info-value" id="salary"></span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">工作地点</span>
+                                    <span class="info-value" id="location"></span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">截止日期</span>
+                                    <span class="info-value" id="deadline"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="side-info">
+                        <div class="company-info">
+                            <h3 class="section-title">公司信息</h3>
+                            <div class="company-name" id="companyName"></div>
+                            <div class="company-details">
+                                <p><strong>行业：</strong><span id="companyType"></span></p>
+                                <p><strong>规模：</strong><span id="companySize"></span></p>
+                                <p><strong>地区：</strong><span id="companyArea"></span></p>
+                                <p><strong>简介：</strong><span id="companyBrief"></span></p>
+                            </div>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">职位状态</h3>
+                            <div class="status-badge" id="statusBadge"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentJobId = null;
+
+        // 获取URL参数
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '未设置';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // 加载职位详情
+        async function loadJobDetail() {
+            const jobId = getUrlParameter('job_id');
+            if (!jobId) {
+                showError('缺少职位ID参数');
+                return;
+            }
+
+            currentJobId = jobId;
+
+            try {
+                const response = await fetch(`../CorporateJobDetailApiServlet?jobId=${jobId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderJobDetail(result.data);
+                } else {
+                    showError(result.message || '加载失败');
+                }
+            } catch (error) {
+                console.error('加载职位详情失败:', error);
+                showError('加载失败，请检查网络连接');
+            }
+        }
+
+        // 渲染职位详情
+        function renderJobDetail(job) {
+            // 隐藏加载状态，显示内容
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+
+            // 填充职位信息
+            document.getElementById('jobTitle').textContent = job.name;
+            document.getElementById('jobLocation').textContent = job.location || '未设置';
+            document.getElementById('jobSalary').textContent = job.salary || '未设置';
+            document.getElementById('jobHiringNum').textContent = job.hiringNum || '未设置';
+            document.getElementById('jobDeadline').textContent = formatDate(job.deadline);
+
+            document.getElementById('jobDescription').textContent = job.description || '暂无描述';
+            document.getElementById('hiringNum').textContent = job.hiringNum || '未设置';
+            document.getElementById('salary').textContent = job.salary || '未设置';
+            document.getElementById('location').textContent = job.location || '未设置';
+            document.getElementById('deadline').textContent = formatDate(job.deadline);
+
+            // 填充公司信息
+            document.getElementById('companyName').textContent = job.companyName || '未知公司';
+            document.getElementById('companyType').textContent = job.companyType || '未设置';
+            document.getElementById('companySize').textContent = job.companySize || '未设置';
+            document.getElementById('companyArea').textContent = job.companyArea || '未设置';
+            document.getElementById('companyBrief').textContent = job.companyBrief || '暂无简介';
+
+            // 设置状态徽章
+            const statusBadge = document.getElementById('statusBadge');
+            if (job.state === '开放') {
+                statusBadge.textContent = '招聘中';
+                statusBadge.className = 'status-badge status-open';
+            } else {
+                statusBadge.textContent = '已关闭';
+                statusBadge.className = 'status-badge status-closed';
+            }
+
+            // 设置编辑按钮链接
+            document.getElementById('editBtn').href = `corporate_position_edit.html?job_id=${job.jobId}`;
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+        }
+
+        // 删除职位
+        async function deleteJob() {
+            if (!currentJobId) {
+                alert('无法获取职位ID');
+                return;
+            }
+
+            if (confirm('确定要删除这个职位吗？此操作不可恢复！')) {
+                try {
+                    const response = await fetch(`../CorporateJobApiServlet?jobId=${currentJobId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('删除成功');
+                        window.location.href = 'corporate_position_displayInList.html';
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                } catch (error) {
+                    console.error('删除失败:', error);
+                    alert('删除失败，请检查网络连接');
+                }
+            }
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobDetail();
+            
+            // 绑定删除按钮事件
+            document.getElementById('deleteBtn').addEventListener('click', deleteJob);
+        });
+    </script>
+</body>
+</html> 

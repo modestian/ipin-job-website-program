@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 个人中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* 顶部功能区（统一风格） */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-size: 16px;
+            padding: 8px 15px;
+            background-color: rgba(44, 62, 80, 0.8);
+            border-radius: 30px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+        }
+        .back-btn:hover {
+            background-color: rgba(44, 62, 80, 1);
+            transform: translateY(-2px);
+        }
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        /* 编辑容器 */
+        .edit-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 40px 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-section {
+            margin-bottom: 25px;
+        }
+
+        .profile-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .profile-field {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .profile-label {
+            width: 150px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .profile-value {
+            flex: 1;
+            color: #fff;
+            word-break: break-word;
+        }
+
+        .profile-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: inherit;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.3s;
+        }
+        .profile-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+        }
+
+        .profile-textarea {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: inherit;
+            min-height: 150px;
+            resize: vertical;
+            line-height: 1.6;
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.3s;
+        }
+        .profile-textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+        }
+
+        .profile-textarea-view {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 150px;
+        }
+
+        .select-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: inherit;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            min-width: 0;
+            transition: all 0.3s;
+        }
+        .select-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+        }
+
+        /* 头像区域 */
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+        .avatar:hover {
+            border-color: #3498db;
+        }
+
+        .avatar i {
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .avatar-edit {
+            position: absolute;
+            bottom: 0;
+            right: calc(50% - 60px);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .avatar.avatar-editable:hover .avatar-edit {
+            display: block;
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-edit {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+        }
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-save {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* 移动端微调 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 100px 15px 60px;
+            }
+
+            .edit-container {
+                padding: 30px;
+            }
+
+            .profile-field {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .profile-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            .profile-input,
+            .profile-textarea,
+            .profile-textarea-view,
+            .select-input {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .edit-container {
+                padding: 20px;
+            }
+
+            .form-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航（统一风格） -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+        <a href="../homepage/jobseeker_homepage.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 主内容 -->
+<div class="container">
+    <div class="edit-container">
+        <div class="form-header">
+            <span>个人中心</span>
+            <div class="action-buttons">
+                <button class="btn btn-edit" id="editBtn">
+                    <i class="fas fa-edit"></i> 修改信息
+                </button>
+            </div>
+        </div>
+
+        <!-- 头像区域 -->
+        <div class="avatar-container">
+            <div class="avatar" id="avatar">
+                <i class="fas fa-user"></i>
+                <span class="avatar-edit">更换头像</span>
+            </div>
+            <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+        </div>
+
+        <!-- 个人信息 -->
+        <div class="profile-section">
+            <div class="profile-section-title">基本信息</div>
+            <div class="profile-field">
+                <div class="profile-label">用户名：</div>
+                <div class="profile-value" id="username_view">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">邮箱：</div>
+                <div class="profile-value" id="email_view">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">个人信息编号：</div>
+                <div class="profile-value" id="profile_id">PRO20230001</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">目标职位：</div>
+                <div class="profile-value">
+                    <span id="intended_position_view">高级前端开发工程师</span>
+                    <input type="text" id="intended_position_input" class="profile-input" value="高级前端开发工程师" style="display: none;">
+                </div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">期望目标城市：</div>
+                <div class="profile-value">
+                    <span id="preferred_city_view">北京、上海、深圳</span>
+                    <input type="text" id="preferred_city_input" class="profile-input" value="北京、上海、深圳" style="display: none;">
+                </div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">期望薪资：</div>
+                <div class="profile-value">
+                    <span id="expected_salary_view">20k-30k</span>
+                    <input type="text" id="expected_salary_input" class="profile-input" value="20k-30k" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <!-- 工作偏好 -->
+        <div class="profile-section">
+            <div class="profile-section-title">工作偏好</div>
+            <div class="profile-field">
+                <div class="profile-label">工作性质：</div>
+                <div class="profile-value">
+                    <span id="employment_type_view">全职</span>
+                    <select id="employment_type_select" class="select-input" style="display: none;">
+                        <option value="全职">全职</option>
+                        <option value="实习">实习</option>
+                        <option value="兼职">兼职</option>
+                    </select>
+                </div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">入职时间：</div>
+                <div class="profile-value">
+                    <span id="availability_view">随时</span>
+                    <select id="availability_select" class="select-input" style="display: none;">
+                        <option value="随时">随时</option>
+                        <option value="一周内">一周内</option>
+                        <option value="两周内">两周内</option>
+                        <option value="一个月内">一个月内</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人简介 -->
+        <div class="profile-section">
+            <div class="profile-section-title">个人简介</div>
+            <div class="profile-field">
+                <div class="profile-value">
+                    <div id="self_intro_view" class="profile-textarea-view">5年前端开发经验，精通Vue.js和React框架，有大型项目开发经验。
+                        熟悉前端工程化建设，擅长性能优化和组件化开发。
+                        具有良好的团队协作能力和沟通能力，能够快速适应新技术。</div>
+                    <textarea id="self_intro_textarea" class="profile-textarea" style="display: none;">5年前端开发经验，精通Vue.js和React框架，有大型项目开发经验。
+熟悉前端工程化建设，擅长性能优化和组件化开发。
+具有良好的团队协作能力和沟通能力，能够快速适应新技术。</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn btn-edit" id="editBtn2" style="display: none;">
+                <i class="fas fa-edit"></i> 修改信息
+            </button>
+            <button class="btn btn-save" id="saveBtn2" style="display: none;">
+                <i class="fas fa-save"></i> 保存
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 模拟数据
+    let profileData = {
+        profile_id: 'PRO20230001',
+        intended_position: '高级前端开发工程师',
+        preferred_city: '北京、上海、深圳',
+        expected_salary: '20k-30k',
+        employment_type: '全职',
+        availability: '随时',
+        self_intro: '5年前端开发经验，精通Vue.js和React框架，有大型项目开发经验。\n熟悉前端工程化建设，擅长性能优化和组件化开发。\n具有良好的团队协作能力和沟通能力，能够快速适应新技术。'
+    };
+
+    // DOM元素
+    const editBtn = document.getElementById('editBtn');
+    const editBtn2 = document.getElementById('editBtn2');
+    const saveBtn2 = document.getElementById('saveBtn2');
+    const avatar = document.getElementById('avatar');
+    const avatarUpload = document.getElementById('avatarUpload');
+
+    // 视图元素
+    const viewElements = {
+        intended_position: document.getElementById('intended_position_view'),
+        preferred_city: document.getElementById('preferred_city_view'),
+        expected_salary: document.getElementById('expected_salary_view'),
+        employment_type: document.getElementById('employment_type_view'),
+        availability: document.getElementById('availability_view'),
+        self_intro: document.getElementById('self_intro_view')
+    };
+
+    // 输入元素
+    const inputElements = {
+        intended_position: document.getElementById('intended_position_input'),
+        preferred_city: document.getElementById('preferred_city_input'),
+        expected_salary: document.getElementById('expected_salary_input'),
+        employment_type: document.getElementById('employment_type_select'),
+        availability: document.getElementById('availability_select'),
+        self_intro: document.getElementById('self_intro_textarea')
+    };
+
+    let avatarBase64 = null; // 用于保存当前头像的base64
+
+    // 页面加载时获取后端数据
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchApplicantInfo();
+        fetchApplicantProfile();
+    });
+
+    function fetchApplicantInfo() {
+        fetch('../ApplicantInfoServlet')
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && result.data) {
+                    document.getElementById('username_view').textContent = result.data.name || '-';
+                    document.getElementById('email_view').textContent = result.data.email || '-';
+                }
+            });
+    }
+
+    function fetchApplicantProfile() {
+        fetch('../ApplicantProfileApiServlet')
+            .then(res => res.json())
+            .then(result => {
+                if (result.success && result.data) {
+                    renderProfile(result.data);
+                } else {
+                    alert(result.message || '加载个人信息失败');
+                }
+            })
+            .catch(() => alert('网络错误，无法加载个人信息'));
+    }
+
+    function renderProfile(data) {
+        document.getElementById('profile_id').textContent = data.profileId || '-';
+        viewElements.intended_position.textContent = data.intendedPosition || '-';
+        viewElements.preferred_city.textContent = data.preferredCity || '-';
+        viewElements.expected_salary.textContent = data.expectedSalary || '-';
+        viewElements.employment_type.textContent = data.employmentType || '-';
+        viewElements.availability.textContent = data.availability || '-';
+        viewElements.self_intro.textContent = data.selfIntro || '-';
+
+        // 设置输入框数据
+        inputElements.intended_position.value = data.intendedPosition || '';
+        inputElements.preferred_city.value = data.preferredCity || '';
+        inputElements.expected_salary.value = data.expectedSalary || '';
+        inputElements.employment_type.value = data.employmentType || '';
+        inputElements.availability.value = data.availability || '';
+        inputElements.self_intro.value = data.selfIntro || '';
+
+        // 显示头像
+        if (data.avatar) {
+            avatar.innerHTML = `<img src="${data.avatar}" style="width:100%;height:100%;object-fit:cover;">` +
+                '<span class="avatar-edit">更换头像</span>';
+        } else {
+            avatar.innerHTML = '<i class="fas fa-user"></i><span class="avatar-edit">更换头像</span>';
+        }
+    }
+
+    // 切换编辑模式
+    function toggleEditMode(editing) {
+        // 显示/隐藏视图和输入元素
+        Object.keys(viewElements).forEach(key => {
+            viewElements[key].style.display = editing ? 'none' : 'block';
+            if (inputElements[key]) {
+                inputElements[key].style.display = editing ? 'block' : 'none';
+            }
+        });
+
+        // 显示/隐藏按钮
+        editBtn.style.display = editing ? 'none' : 'flex';
+        editBtn2.style.display = editing ? 'none' : 'flex';
+        // 只保留右下角保存按钮
+        saveBtn2.style.display = editing ? 'flex' : 'none';
+
+        // 头像可否点击
+        if (editing) {
+            avatar.classList.add('avatar-editable');
+        } else {
+            avatar.classList.remove('avatar-editable');
+        }
+    }
+
+    // 编辑按钮点击事件
+    editBtn.addEventListener('click', function() {
+        toggleEditMode(true);
+    });
+    editBtn2.addEventListener('click', function() {
+        toggleEditMode(true);
+    });
+
+    // 保存按钮点击事件
+    function saveProfile() {
+        // 收集表单数据
+        const newData = {
+            // profile_id 字段用于唯一标识
+            profileId: document.getElementById('profile_id').textContent,
+            intendedPosition: inputElements.intended_position.value,
+            preferredCity: inputElements.preferred_city.value,
+            expectedSalary: inputElements.expected_salary.value,
+            employmentType: inputElements.employment_type.value,
+            availability: inputElements.availability.value,
+            selfIntro: inputElements.self_intro.value,
+            avatar: avatarBase64 // 新增头像字段，若未更换则为null
+        };
+
+        // 发送AJAX请求保存数据
+        fetch('../ApplicantProfileApiServlet', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(newData)
+        })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    // 更新视图
+                    avatarBase64 = null; // 清空临时头像
+                    fetchApplicantProfile();
+                    toggleEditMode(false);
+                    alert('个人信息已保存');
+                } else {
+                    alert(result.message || '保存失败');
+                }
+            })
+            .catch(() => alert('网络错误，无法保存个人信息'));
+    }
+
+    // 只保留右下角保存按钮事件
+    saveBtn2.addEventListener('click', saveProfile);
+
+    // 头像点击事件
+    avatar.addEventListener('click', function() {
+        if (avatar.classList.contains('avatar-editable')) {
+            avatarUpload.click();
+        }
+    });
+
+    // 头像上传事件
+    avatarUpload.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                avatarBase64 = event.target.result;
+                avatar.innerHTML = `<img src="${avatarBase64}" style="width:100%;height:100%;object-fit:cover;">` +
+                    '<span class="avatar-edit">更换头像</span>';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+</body>
+</html>

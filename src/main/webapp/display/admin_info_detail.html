@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 用户详情</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;
+            min-height: 100vh;
+            color: #333;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,.5);
+            z-index: 0;
+        }
+        .header {
+            background: #000;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
+            position: relative;
+            z-index: 10;
+        }
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(255,255,255,.3), rgba(255,255,255,.8), rgba(255,255,255,.3));
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            position: relative;
+            padding-left: 30px;
+        }
+        .logo::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>') no-repeat;
+            background-size: contain;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-info a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: .3s;
+        }
+        .user-info a:hover {
+            background: rgba(255,255,255,.2);
+        }
+        .main-content {
+            padding: 25px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+        .detail-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+            padding: 30px;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+        .detail-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: #1565c0;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-primary:hover {
+            background: #0d47a1;
+        }
+        .btn-secondary {
+            background: #7f8c8d;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-secondary:hover {
+            background: #555;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        .detail-content {
+            margin-top: 20px;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .detail-label {
+            width: 120px;
+            font-weight: 600;
+            color: #555;
+        }
+        .detail-value {
+            flex: 1;
+        }
+        .detail-value input,
+        .detail-value select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .password-mask {
+            letter-spacing: 2px;
+        }
+        .status-active {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+        .status-inactive {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .role-admin {
+            color: #9b59b6;
+            font-weight: 600;
+        }
+        .role-enterprise {
+            color: #3498db;
+            font-weight: 600;
+        }
+        .user-bio {
+            margin-top: 30px;
+        }
+        .user-bio h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+        .user-bio p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .user-bio ul {
+            padding-left: 20px;
+        }
+        .user-bio li {
+            margin-bottom: 8px;
+        }
+        .edit-mode {
+            display: none;
+        }
+        .view-mode {
+            display: block;
+        }
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+        }
+        .loading-message {
+            color: #3498db;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+        }
+        .loading-message::before {
+            content: "⏳ ";
+            margin-right: 10px;
+        }
+        .user-selector {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+        .user-selector select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            width: 100%;
+            max-width: 300px;
+        }
+        .user-selector label {
+            margin-right: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">iPin爱聘</div>
+    <div class="user-info">
+        <a href="admin_info_management.html"><i class="fas fa-list"></i> 用户列表</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="detail-container">
+        <div class="user-selector" id="user-selector" style="display: none;">
+            <label for="user-id-input">输入用户ID:</label>
+            <input type="number" id="user-id-input" placeholder="请输入用户ID" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; width: 200px; margin-right: 10px;">
+            <button class="btn-primary" onclick="loadUserById()" style="padding: 8px 15px;">
+                <i class="fas fa-search"></i> 查询
+            </button>
+        </div>
+
+        <div class="detail-header">
+            <span><i class="fas fa-user-circle"></i> 用户详细信息</span>
+            <div class="btn-group" id="action-buttons">
+                <button class="btn-secondary" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="btn-primary" id="edit-btn" onclick="enableEditMode()">
+                    <i class="fas fa-edit"></i> 编辑
+                </button>
+                <button class="btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash-alt"></i> 删除
+                </button>
+            </div>
+        </div>
+
+        <div class="detail-content" id="user-detail-content">
+            <div class="loading-message">正在加载用户信息...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 当前用户和编辑状态
+    let currentUserId = null;
+    let isEditMode = false;
+    let originalUserData = null;
+
+    // 生成用户简介
+    function generateUserBio(userData) {
+        let bio = '';
+        
+        if (userData.role === '管理员') {
+            bio = `系统管理员账号，拥有最高权限，负责管理系统用户和企业信息。\n\n工作职责：\n- 用户账号管理\n- 权限分配\n- 系统配置\n- 数据维护\n\n用户信息：\n- 用户ID: ${userData.userId}\n- 用户名: ${userData.name}\n- 邮箱: ${userData.email}\n- 真实姓名: ${userData.realname || '未设置'}\n- 账号状态: ${userData.state}`;
+        } else if (userData.role === '企业用户') {
+            bio = `企业用户账号，可以管理本企业的招聘信息和资料。\n\n权限范围：\n- 发布招聘信息\n- 管理企业资料\n- 查看应聘者简历\n\n用户信息：\n- 用户ID: ${userData.userId}\n- 用户名: ${userData.name}\n- 邮箱: ${userData.email}\n- 真实姓名: ${userData.realname || '未设置'}\n- 账号状态: ${userData.state}`;
+        }
+        
+        if (userData.state === '禁用') {
+            bio += '\n\n⚠️ 此账号已被禁用，无法登录系统。\n\n禁用原因：\n- 长期未使用\n- 安全风险\n\n如需重新启用，请联系系统管理员。';
+        }
+        
+        return bio.replace(/\n/g, '<br>');
+    }
+
+    // 从数据库加载用户信息
+    async function loadUserById(userIdParam = null) {
+        let userId;
+        
+        if (userIdParam) {
+            // 如果传入了参数，直接使用
+            userId = userIdParam;
+        } else {
+            // 否则从输入框获取
+            const userIdInput = document.getElementById('user-id-input');
+            userId = userIdInput.value.trim();
+        }
+
+        if (!userId) {
+            alert('请输入用户ID');
+            return;
+        }
+
+        try {
+            const response = await fetch(`../AdminUserDetailApiServlet?userId=${userId}`);
+            const result = await response.json();
+
+            if (result.success) {
+                currentUserId = userId;
+                renderUserData(result.data);
+            } else {
+                document.getElementById('user-detail-content').innerHTML =
+                    `<div class="error-message">${result.message}</div>`;
+            }
+        } catch (error) {
+            console.error('加载用户数据失败:', error);
+            document.getElementById('user-detail-content').innerHTML =
+                '<div class="error-message">加载用户数据失败，请检查网络连接</div>';
+        }
+    }
+
+    // 渲染用户数据
+    function renderUserData(userData) {
+        if (!userData) {
+            document.getElementById('user-detail-content').innerHTML =
+                '<div class="error-message">错误：用户不存在</div>';
+            return;
+        }
+
+        // 保存原始数据
+        originalUserData = {...userData};
+
+        // 创建用户详情HTML
+        document.getElementById('user-detail-content').innerHTML = `
+            <div class="view-mode" id="view-mode">
+                <div class="detail-row">
+                    <div class="detail-label">用户编号</div>
+                    <div class="detail-value">${userData.userId}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">用户名</div>
+                    <div class="detail-value">${userData.name}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">密码</div>
+                    <div class="detail-value">
+                        <span class="password-mask">••••••••</span>
+                        <button class="btn-primary" style="margin-left: 15px; padding: 4px 10px; font-size: 13px;" onclick="togglePassword('${userData.password}')">
+                            <i class="fas fa-eye"></i> 显示
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">真实姓名</div>
+                    <div class="detail-value">${userData.realname || '未设置'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">邮箱</div>
+                    <div class="detail-value">${userData.email}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">角色</div>
+                    <div class="detail-value">
+                        <span class="${userData.role === '管理员' ? 'role-admin' : 'role-enterprise'}">${userData.role}</span>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">状态</div>
+                    <div class="detail-value">
+                        <span class="${userData.state === '启用' ? 'status-active' : 'status-inactive'}">${userData.state}</span>
+                    </div>
+                </div>
+                <div class="user-bio">
+                    <h3>用户简介</h3>
+                    <p>${generateUserBio(userData)}</p>
+                </div>
+            </div>
+
+            <div class="edit-mode" id="edit-mode">
+                <div class="detail-row">
+                    <div class="detail-label">用户编号</div>
+                    <div class="detail-value">${userData.userId}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">用户名</div>
+                    <div class="detail-value">
+                        <input type="text" id="edit-name" value="${userData.name}" maxlength="50" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; font-size: 14px;">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">密码</div>
+                    <div class="detail-value">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <input type="password" id="edit-password" value="${userData.password}" maxlength="100" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; font-size: 14px; flex:1;">
+                            <button type="button" id="toggle-edit-password" class="btn-secondary" style="padding: 7px 14px; font-size: 14px;" tabindex="-1">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">真实姓名</div>
+                    <div class="detail-value">
+                        <input type="text" id="edit-realname" value="${userData.realname || ''}" readonly>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">邮箱</div>
+                    <div class="detail-value">
+                        <input type="email" id="edit-email" value="${userData.email}">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">角色</div>
+                    <div class="detail-value">
+                        <select id="edit-role">
+                            <option value="管理员" ${userData.role === '管理员' ? 'selected' : ''}>管理员</option>
+                            <option value="企业用户" ${userData.role === '企业用户' ? 'selected' : ''}>企业用户</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">状态</div>
+                    <div class="detail-value">
+                        <select id="edit-state">
+                            <option value="启用" ${userData.state === '启用' ? 'selected' : ''}>启用</option>
+                            <option value="禁用" ${userData.state === '禁用' ? 'selected' : ''}>禁用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group" style="margin-top:30px; justify-content:flex-end;">
+                    <button class="btn-secondary" onclick="cancelEdit()">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                    <button class="btn-success" onclick="saveChanges()">
+                        <i class="fas fa-check"></i> 保存
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // 事件绑定：密码显示/隐藏
+        const toggleBtn = document.getElementById('toggle-edit-password');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                const pwdInput = document.getElementById('edit-password');
+                const icon = this.querySelector('i');
+                if (pwdInput.type === 'password') {
+                    pwdInput.type = 'text';
+                    icon.className = 'fas fa-eye-slash';
+                } else {
+                    pwdInput.type = 'password';
+                    icon.className = 'fas fa-eye';
+                }
+            });
+        }
+        // 事件绑定：用户名查重
+        const nameInput = document.getElementById('edit-name');
+        const saveBtn = document.querySelector('.btn-success');
+        let originalName = nameInput.value;
+        nameInput.addEventListener('blur', async function() {
+            const name = nameInput.value.trim();
+            if (!name) return;
+            if (name === originalName) {
+                // 恢复按钮
+                if (saveBtn) saveBtn.disabled = false;
+                // 清除错误
+                const old = document.getElementById('edit-name-error');
+                if (old) old.remove();
+                return;
+            }
+            try {
+                const resp = await fetch(`../AdminUserApiServlet?checkName=${encodeURIComponent(name)}&excludeId=${userData.userId}`);
+                const result = await resp.json();
+                let err = document.getElementById('edit-name-error');
+                if (result.exists) {
+                    if (!err) {
+                        err = document.createElement('div');
+                        err.id = 'edit-name-error';
+                        err.className = 'error-message';
+                        nameInput.parentNode.appendChild(err);
+                    }
+                    err.textContent = '用户名已存在，请重新输入';
+                    if (saveBtn) saveBtn.disabled = true;
+                } else {
+                    if (err) err.remove();
+                    if (saveBtn) saveBtn.disabled = false;
+                }
+            } catch (e) {
+                let err = document.getElementById('edit-name-error');
+                if (!err) {
+                    err = document.createElement('div');
+                    err.id = 'edit-name-error';
+                    err.className = 'error-message';
+                    nameInput.parentNode.appendChild(err);
+                }
+                err.textContent = '网络错误，无法校验用户名';
+                if (saveBtn) saveBtn.disabled = true;
+            }
+        });
+    }
+
+    // 切换密码显示/隐藏
+    function togglePassword(realPassword) {
+        const passwordDisplay = document.querySelector('.password-mask');
+        const toggleBtn = document.querySelector('.btn-primary[onclick^="togglePassword"]');
+
+        if (passwordDisplay.textContent === '••••••••') {
+            passwordDisplay.textContent = realPassword;
+            toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i> 隐藏';
+        } else {
+            passwordDisplay.textContent = '••••••••';
+            toggleBtn.innerHTML = '<i class="fas fa-eye"></i> 显示';
+        }
+    }
+
+    // 启用编辑模式
+    function enableEditMode() {
+        if (!currentUserId) return;
+
+        isEditMode = true;
+        document.getElementById('view-mode').style.display = 'none';
+        document.getElementById('edit-mode').style.display = 'block';
+        document.getElementById('edit-btn').style.display = 'none';
+    }
+
+    // 取消编辑
+    function cancelEdit() {
+        isEditMode = false;
+        document.getElementById('view-mode').style.display = 'block';
+        document.getElementById('edit-mode').style.display = 'none';
+        document.getElementById('edit-btn').style.display = 'block';
+    }
+
+    // 保存更改
+    async function saveChanges() {
+        if (!currentUserId) return;
+
+        // 获取编辑后的数据
+        const updatedData = {
+            userId: currentUserId,
+            name: document.getElementById('edit-name').value,
+            realname: document.getElementById('edit-realname').value,
+            email: document.getElementById('edit-email').value,
+            role: document.getElementById('edit-role').value,
+            state: document.getElementById('edit-state').value,
+            password: document.getElementById('edit-password').value
+        };
+
+        try {
+            const response = await fetch('../AdminUserDetailApiServlet', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updatedData)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('用户信息已保存成功');
+                window.location.href = 'admin_info_management.html';
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        } catch (error) {
+            console.error('保存用户数据失败:', error);
+            alert('保存失败，请检查网络连接');
+        }
+    }
+
+    // 确认删除用户
+    async function confirmDelete() {
+        if (!currentUserId) return;
+
+        if (confirm('确定要删除此用户吗？此操作不可撤销！')) {
+            try {
+                const response = await fetch(`../AdminUserApiServlet?userId=${currentUserId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('用户删除成功');
+                    document.getElementById('user-id-input').value = '';
+                    document.getElementById('user-detail-content').innerHTML =
+                        '<div class="error-message">请输入用户ID并点击查询按钮</div>';
+                    currentUserId = null;
+                } else {
+                    alert('删除失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('删除用户失败:', error);
+                alert('删除失败，请检查网络连接');
+            }
+        }
+    }
+
+    // 页面加载时自动获取用户信息
+    document.addEventListener('DOMContentLoaded', function() {
+        // 检查URL参数中是否有用户ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        
+        if (userId) {
+            // 如果有用户ID参数，直接加载用户信息
+            loadUserById(userId);
+        } else {
+            // 如果没有用户ID参数，显示错误信息
+            document.getElementById('user-detail-content').innerHTML =
+                '<div class="error-message">缺少用户ID参数，请从用户列表页面点击"查看"按钮访问</div>';
+        }
+        
+        // 为手动输入添加回车键支持（备用功能）
+        const userIdInput = document.getElementById('user-id-input');
+        if (userIdInput) {
+            userIdInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    loadUserById();
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

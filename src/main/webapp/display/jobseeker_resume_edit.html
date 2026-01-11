@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPin爱聘 - 编辑简历</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* 继承主页的通用样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0')
+      no-repeat center center;
+      background-size: cover;
+      position: relative;
+      display: flex;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      z-index: 0;
+    }
+
+    /* 背景粒子装饰 */
+    .particles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #3498db;
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: float 12s linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0); }
+      100% { transform: translateY(-20vh) scale(1); }
+    }
+
+    /* 顶部导航栏样式 */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: rgba(44, 62, 80, 0.9);
+      color: #ecf0f1;
+      height: 60px;
+      z-index: 10;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 2px 10px rgba(0,0,0,.2);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      justify-content: space-between;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-link {
+      color: #ecf0f1;
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+
+    .nav-link:hover {
+      color: #3498db;
+    }
+
+    .nav-link i {
+      margin-right: 5px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+      flex: 1;
+      padding: 80px 40px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 简历编辑容器 */
+    .resume-edit-container {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      padding: 30px;
+      max-width: 900px;
+      margin: 0 auto;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 编辑导航侧边栏 */
+    .edit-nav {
+      width: 200px;
+      position: fixed;
+      background: rgba(236, 240, 241, 0.9);
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .edit-nav-item {
+      padding: 12px 15px;
+      margin: 5px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      color: #2c3e50;
+    }
+
+    .edit-nav-item:hover {
+      background-color: rgba(52, 152, 219, 0.1);
+      color: #3498db;
+    }
+
+    .edit-nav-item.active {
+      background-color: #3498db;
+      color: white;
+    }
+
+    /* 编辑内容区域 */
+    .edit-content {
+      margin-left: 220px;
+      padding: 20px;
+    }
+
+    .edit-section {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .section-title {
+      font-size: 22px;
+      color: #3498db;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #3498db;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #2c3e50;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: border 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+      background-color: white;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background-color: #3498db;
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #2980b9;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid #3498db;
+      color: #3498db;
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(52, 152, 219, 0.1);
+    }
+
+    .btn-danger {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      padding: 60px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      border-top-color: #3498db;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+      .edit-nav {
+        width: 160px;
+      }
+      .edit-content {
+        margin-left: 180px;
+      }
+    }
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    @keyframes zoomIn { from {transform:scale(.9)} to {transform:scale(1)} }
+    .delete-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      min-width: 0;
+      min-height: 0;
+      width: auto;
+      height: auto;
+      /* 可根据需要调整 */
+    }
+  </style>
+</head>
+<body>
+<!-- 背景粒子 -->
+<div class="particles" id="particles"></div>
+
+<!-- 顶部黑色导航栏，logo居中 -->
+<div style="position:fixed;top:0;left:0;width:100vw;height:56px;background:#222;z-index:200;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+  <span style="color:#fff;font-size:22px;font-weight:bold;letter-spacing:2px;">iPin爱聘</span>
+</div>
+<!-- 返回列表按钮，放在导航栏下方 -->
+<div style="position:fixed;top:72px;left:20px;z-index:210;">
+  <a href="jobseeker_resume_displayInList.html" style="padding:8px 18px;font-size:15px;text-decoration:none;background:#f5f5f5;border:2px solid #27ae60;color:#222;font-weight:600;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.04);display:inline-block;">
+    <i class="fas fa-arrow-left" style="color:#27ae60;"></i> <span style="color:#222;">返回列表</span>
+  </a>
+</div>
+
+<!-- 主内容区域 -->
+<div class="main-content">
+  <div class="resume-edit-container">
+    <!-- 编辑导航侧边栏 -->
+    <div class="edit-nav">
+      <div class="edit-nav-item active" data-section="basic-info">个人信息</div>
+      <div class="edit-nav-item" data-section="work-experience">工作/项目经历</div>
+      <div class="edit-nav-item" data-section="skills">个人技能</div>
+      <div class="edit-nav-item" data-section="education-experience">教育经历</div>
+    </div>
+
+    <!-- 编辑内容区域 -->
+    <div class="edit-content">
+      <!-- 基本信息 -->
+      <div class="edit-section" id="basic-info">
+        <h2 class="section-title">个人信息</h2>
+        <div id="basic-info-content">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作/项目经历 -->
+      <div class="edit-section" id="work-experience">
+        <h2 class="section-title">工作/项目经历</h2>
+        <div id="work-experience-content">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="add-work-experience">
+          <i class="fas fa-plus"></i> 添加经历
+        </button>
+      </div>
+
+      <!-- 个人技能 -->
+      <div class="edit-section" id="skills">
+        <h2 class="section-title">个人技能</h2>
+        <div id="skills-content">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="add-skill">
+          <i class="fas fa-plus"></i> 添加技能
+        </button>
+      </div>
+
+      <!-- 教育经历 -->
+      <div class="edit-section" id="education-experience">
+        <h2 class="section-title">教育经历</h2>
+        <div id="education-experience-content">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="add-education-experience">
+          <i class="fas fa-plus"></i> 添加教育经历
+        </button>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div style="text-align: center; margin-top: 40px;">
+        <button type="button" class="btn btn-primary" id="save-resume">
+          <i class="fas fa-save"></i> 保存改动
+        </button>
+        <button type="button" class="btn btn-danger" id="cancel-edit">
+          <i class="fas fa-times"></i> 取消改动
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加Axios库 -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+  // 粒子背景
+  const particles = document.getElementById('particles');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDelay = Math.random() * 12 + 's';
+    p.style.opacity = Math.random() * 0.6 + 0.2;
+    particles.appendChild(p);
+  }
+
+  // 获取URL中的简历ID
+  const urlParams = new URLSearchParams(window.location.search);
+  const resumeId = urlParams.get('id');
+
+  // 当前简历ID
+  let currentResumeId = null;
+
+  // DOM加载完成后执行
+  document.addEventListener('DOMContentLoaded', function() {
+    if (resumeId) {
+      currentResumeId = resumeId;
+      loadResumeDetails(resumeId);
+    } else {
+      showError('无效的简历ID');
+    }
+  });
+
+  // 加载简历详情
+  async function loadResumeDetails(id) {
+    try {
+      // 加载基本信息
+      await loadBasicInfo(id);
+      // 加载工作经历
+      await loadWorkExperience(id);
+      // 加载技能
+      await loadSkills(id);
+      // 加载教育经历
+      await loadEducation(id);
+    } catch (error) {
+      console.error('加载简历详情失败:', error);
+      showError('加载简历详情失败，请刷新重试');
+    }
+  }
+
+  // 加载基本信息
+  async function loadBasicInfo(resumeId) {
+    try {
+      const response = await axios.get('/ipin_war/ResumeApiServlet', {
+        params: { resumeId: resumeId }
+      });
+
+      if (response.data.success) {
+        const basicInfo = response.data.data;
+        renderBasicInfoForm(basicInfo);
+      } else {
+        document.getElementById('basic-info-content').innerHTML = '<p style="color: #e74c3c;">加载基本信息失败</p>';
+      }
+    } catch (error) {
+      document.getElementById('basic-info-content').innerHTML = '<p style="color: #e74c3c;">加载基本信息失败</p>';
+    }
+  }
+
+  // 渲染基本信息表单
+  function renderBasicInfoForm(basicInfo) {
+    const container = document.getElementById('basic-info-content');
+    const html = `
+      <div class="form-group">
+        <label class="form-label">真实姓名</label>
+        <input type="text" class="form-control" name="realname" id="realname" value="${basicInfo.realname || ''}" placeholder="自动获取" readonly style="background-color: #f5f5f5;">
+        <small style="color: #666; font-size: 12px;">真实姓名将根据您的账户信息自动设置</small>
+      </div>
+      <div class="form-group">
+        <label class="form-label">性别</label>
+        <select class="form-select" name="gender" id="gender">
+          <option value="">请选择性别</option>
+          <option value="男" ${basicInfo.gender === '男' ? 'selected' : ''}>男</option>
+          <option value="女" ${basicInfo.gender === '女' ? 'selected' : ''}>女</option>
+          <option value="其他" ${basicInfo.gender === '其他' ? 'selected' : ''}>其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">出生日期</label>
+        <input type="date" class="form-control" name="birthday" id="birthday" value="${formatDateForInput(basicInfo.birthday)}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">现居地</label>
+        <input type="text" class="form-control" name="currentLocation" id="currentLocation" value="${basicInfo.currentLocation || ''}" placeholder="例如：北京市海淀区">
+      </div>
+      <div class="form-group">
+        <label class="form-label">户籍地</label>
+        <input type="text" class="form-control" name="residentLocation" id="residentLocation" value="${basicInfo.residentLocation || ''}" placeholder="例如：江苏省南京市">
+      </div>
+      <div class="form-group">
+        <label class="form-label">联系电话</label>
+        <input type="tel" class="form-control" name="phone" id="phone" value="${basicInfo.phone || ''}" placeholder="请输入手机号码">
+      </div>
+      <div class="form-group">
+        <label class="form-label">邮箱</label>
+        <input type="email" class="form-control" name="email" id="email" value="${basicInfo.email || ''}" placeholder="自动获取" readonly style="background-color: #f5f5f5;">
+        <small style="color: #666; font-size: 12px;">邮箱将根据您的账户信息自动设置</small>
+      </div>
+      <div class="form-group">
+        <label class="form-label">求职意向</label>
+        <input type="text" class="form-control" name="intention" id="intention" value="${basicInfo.intention || ''}" placeholder="例如：Java高级开发工程师">
+      </div>
+      <div class="form-group">
+        <label class="form-label">经验总结</label>
+        <textarea class="form-control" name="experienceSummary" id="experienceSummary" rows="4" placeholder="请简要描述您的工作经验和技能特长">${basicInfo.experienceSummary || ''}</textarea>
+      </div>
+    `;
+    container.innerHTML = html;
+    
+    // 加载当前用户信息并更新真实姓名和邮箱
+    loadCurrentUserInfo();
+  }
+
+  // 加载工作经历
+  async function loadWorkExperience(resumeId) {
+    try {
+      const response = await axios.get('/ipin_war/ResumeExperienceApiServlet', {
+        params: { resumeId: resumeId }
+      });
+
+      if (response.data.success) {
+        const experiences = response.data.data;
+        renderWorkExperienceForm(experiences);
+      } else {
+        document.getElementById('work-experience-content').innerHTML = '<p style="color: #95a5a6;">暂无工作/项目经历</p>';
+      }
+    } catch (error) {
+      document.getElementById('work-experience-content').innerHTML = '<p style="color: #95a5a6;">暂无工作/项目经历</p>';
+    }
+  }
+
+  // 渲染工作经历表单
+  function renderWorkExperienceForm(experiences) {
+    const container = document.getElementById('work-experience-content');
+    if (!experiences || experiences.length === 0) {
+      container.innerHTML = '<p style="color: #95a5a6;">暂无工作/项目经历</p>';
+      return;
+    }
+
+    let html = '';
+    experiences.forEach((exp, index) => {
+      html += `
+        <div class="work-experience-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <h3 style="color: #3498db;">经历 #${index + 1}</h3>
+            <button type="button" class="btn btn-outline delete-btn remove-experience" data-exp-id="${exp.expId}">
+              <i class="fas fa-times"></i> 删除
+            </button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">公司/项目名称</label>
+            <input type="text" class="form-control" name="experience_company[]" value="${exp.company || ''}" placeholder="例如：阿里巴巴/电商平台开发">
+          </div>
+          <div class="form-group">
+            <label class="form-label">职位/角色</label>
+            <input type="text" class="form-control" name="experience_title[]" value="${exp.title || ''}" placeholder="例如：Java开发工程师/项目负责人">
+          </div>
+          <div class="form-group">
+            <label class="form-label">时间</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="date" class="form-control" name="experience_start_date[]" style="flex: 1;" value="${formatDateForInput(exp.startDate)}">
+              <span style="line-height: 45px;">至</span>
+              <input type="date" class="form-control" name="experience_end_date[]" style="flex: 1;" value="${formatDateForInput(exp.endDate)}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">描述</label>
+            <textarea class="form-control" name="experience_description[]" rows="3" placeholder="描述您的工作职责或项目内容">${exp.description || ''}</textarea>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+
+    // 添加删除事件
+    document.querySelectorAll('.remove-experience').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要删除这条经历吗？')) {
+          this.closest('.work-experience-item').remove();
+        }
+      });
+    });
+  }
+
+  // 加载技能
+  async function loadSkills(resumeId) {
+    try {
+      const response = await axios.get('/ipin_war/ResumeSkillApiServlet', {
+        params: { resumeId: resumeId }
+      });
+
+      if (response.data.success) {
+        const skills = response.data.data;
+        renderSkillsForm(skills);
+      } else {
+        document.getElementById('skills-content').innerHTML = '<p style="color: #95a5a6;">暂无技能信息</p>';
+      }
+    } catch (error) {
+      document.getElementById('skills-content').innerHTML = '<p style="color: #95a5a6;">暂无技能信息</p>';
+    }
+  }
+
+  // 渲染技能表单
+  function renderSkillsForm(skills) {
+    const container = document.getElementById('skills-content');
+    if (!skills || skills.length === 0) {
+      container.innerHTML = '<p style="color: #95a5a6;">暂无技能信息</p>';
+      return;
+    }
+
+    let html = '';
+    skills.forEach((skill, index) => {
+      html += `
+        <div class="skill-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <h3 style="color: #3498db;">技能 #${index + 1}</h3>
+            <button type="button" class="btn btn-outline delete-btn remove-skill" data-skill-id="${skill.skillId}">
+              <i class="fas fa-times"></i> 删除
+            </button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">技能名称</label>
+            <input type="text" class="form-control" name="skill_name[]" value="${skill.skillName || ''}" placeholder="例如：Java编程">
+          </div>
+          <div class="form-group">
+            <label class="form-label">技能水平</label>
+            <select class="form-select" name="skill_level[]">
+              <option value="">请选择</option>
+              <option value="精通" ${skill.level === '精通' ? 'selected' : ''}>精通</option>
+              <option value="熟练" ${skill.level === '熟练' ? 'selected' : ''}>熟练</option>
+              <option value="掌握" ${skill.level === '掌握' ? 'selected' : ''}>掌握</option>
+              <option value="了解" ${skill.level === '了解' ? 'selected' : ''}>了解</option>
+            </select>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+
+    // 添加删除事件
+    document.querySelectorAll('.remove-skill').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要删除这个技能吗？')) {
+          this.closest('.skill-item').remove();
+        }
+      });
+    });
+  }
+
+  // 加载教育经历
+  async function loadEducation(resumeId) {
+    try {
+      const response = await axios.get('/ipin_war/ResumeEducationApiServlet', {
+        params: { resumeId: resumeId }
+      });
+
+      if (response.data.success) {
+        const educations = response.data.data;
+        renderEducationForm(educations);
+      } else {
+        document.getElementById('education-experience-content').innerHTML = '<p style="color: #95a5a6;">暂无教育经历</p>';
+      }
+    } catch (error) {
+      document.getElementById('education-experience-content').innerHTML = '<p style="color: #95a5a6;">暂无教育经历</p>';
+    }
+  }
+
+  // 渲染教育经历表单
+  function renderEducationForm(educations) {
+    const container = document.getElementById('education-experience-content');
+    if (!educations || educations.length === 0) {
+      container.innerHTML = '<p style="color: #95a5a6;">暂无教育经历</p>';
+      return;
+    }
+
+    let html = '';
+    educations.forEach((edu, index) => {
+      html += `
+        <div class="education-experience-item" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <h3 style="color: #3498db;">教育经历 #${index + 1}</h3>
+            <button type="button" class="btn btn-outline delete-btn remove-education" data-edu-id="${edu.educationId}">
+              <i class="fas fa-times"></i> 删除
+            </button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">学校名称</label>
+            <input type="text" class="form-control" name="education_school[]" value="${edu.school || ''}" placeholder="例如：清华大学">
+          </div>
+          <div class="form-group">
+            <label class="form-label">专业</label>
+            <input type="text" class="form-control" name="education_major[]" value="${edu.major || ''}" placeholder="例如：计算机科学与技术">
+          </div>
+          <div class="form-group">
+            <label class="form-label">学历</label>
+            <select class="form-select" name="education_degree[]">
+              <option value="">请选择</option>
+              <option value="博士" ${edu.degree === '博士' ? 'selected' : ''}>博士</option>
+              <option value="硕士" ${edu.degree === '硕士' ? 'selected' : ''}>硕士</option>
+              <option value="本科" ${edu.degree === '本科' ? 'selected' : ''}>本科</option>
+              <option value="大专" ${edu.degree === '大专' ? 'selected' : ''}>大专</option>
+              <option value="高中" ${edu.degree === '高中' ? 'selected' : ''}>高中</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">在校时间</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="date" class="form-control" name="education_start_date[]" style="flex: 1;" value="${formatDateForInput(edu.startDate)}">
+              <span style="line-height: 45px;">至</span>
+              <input type="date" class="form-control" name="education_end_date[]" style="flex: 1;" value="${formatDateForInput(edu.endDate)}">
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+
+    // 添加删除事件
+    document.querySelectorAll('.remove-education').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要删除这条教育经历吗？')) {
+          this.closest('.education-experience-item').remove();
+        }
+      });
+    });
+  }
+
+  // 加载当前用户信息
+  async function loadCurrentUserInfo() {
+    try {
+      const response = await fetch('/ipin_war/ApplicantInfoServlet');
+      const result = await response.json();
+      
+      if (result.success && result.data) {
+        const userData = result.data;
+        
+        // 更新真实姓名
+        const realname = userData.realname || userData.name || '未设置';
+        const realnameInput = document.getElementById('realname');
+        if (realnameInput) {
+          realnameInput.value = realname;
+          realnameInput.placeholder = realname;
+        }
+        
+        // 更新邮箱
+        const email = userData.email || '未设置';
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+          emailInput.value = email;
+          emailInput.placeholder = email;
+        }
+        
+        console.log('用户信息已加载:', { realname, email });
+      } else {
+        console.error('获取用户信息失败:', result.message);
+      }
+    } catch (error) {
+      console.error('加载用户信息失败:', error);
+    }
+  }
+
+  // 格式化日期为input的value格式
+  function formatDateForInput(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toISOString().split('T')[0];
+  }
+
+  // 显示错误信息
+  function showError(message) {
+    const container = document.querySelector('.resume-edit-container');
+    container.innerHTML = `
+      <div style="text-align: center; padding: 60px 20px; color: #e74c3c;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 60px; margin-bottom: 20px;"></i>
+        <h3>${message}</h3>
+        <p style="margin-top: 20px;">
+          <button onclick="window.location.reload()" style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            刷新页面
+          </button>
+        </p>
+      </div>
+    `;
+  }
+
+  // 保存简历
+  document.getElementById('save-resume').addEventListener('click', async function() {
+    if (confirm('确定要保存这些改动吗？')) {
+      try {
+        // 收集基本信息（realname和email由后端自动获取）
+        const basicInfo = {
+          resumeId: currentResumeId,
+          phone: document.getElementById('phone').value.trim(),
+          gender: document.getElementById('gender').value,
+          birthday: document.getElementById('birthday').value,
+          currentLocation: document.getElementById('currentLocation').value.trim(),
+          residentLocation: document.getElementById('residentLocation').value.trim(),
+          intention: document.getElementById('intention').value.trim(),
+          experienceSummary: document.getElementById('experienceSummary').value.trim()
+        };
+
+        // 收集工作经历
+        const workExperiences = [];
+        document.querySelectorAll('.work-experience-item').forEach((item, index) => {
+          const company = item.querySelector('input[name="experience_company[]"]').value.trim();
+          const title = item.querySelector('input[name="experience_title[]"]').value.trim();
+          const startDate = item.querySelector('input[name="experience_start_date[]"]').value;
+          const endDate = item.querySelector('input[name="experience_end_date[]"]').value;
+          const description = item.querySelector('textarea[name="experience_description[]"]').value.trim();
+          
+          if (company || title || description) {
+            workExperiences.push({
+              company: company || '无',
+              title: title || '无',
+              startDate: startDate || null,
+              endDate: endDate || null,
+              description: description || '无'
+            });
+          }
+        });
+
+        // 收集技能信息
+        const skills = [];
+        document.querySelectorAll('.skill-item').forEach((item, index) => {
+          const skillName = item.querySelector('input[name="skill_name[]"]').value.trim();
+          const level = item.querySelector('select[name="skill_level[]"]').value;
+          
+          if (skillName && level) {
+            skills.push({
+              skillName: skillName,
+              level: level
+            });
+          }
+        });
+
+        // 收集教育经历
+        const educations = [];
+        document.querySelectorAll('.education-experience-item').forEach((item, index) => {
+          const school = item.querySelector('input[name="education_school[]"]').value.trim();
+          const major = item.querySelector('input[name="education_major[]"]').value.trim();
+          const degree = item.querySelector('select[name="education_degree[]"]').value;
+          const startDate = item.querySelector('input[name="education_start_date[]"]').value;
+          const endDate = item.querySelector('input[name="education_end_date[]"]').value;
+          
+          if (school || major || degree) {
+            educations.push({
+              school: school || '无',
+              major: major || '无',
+              degree: degree || '无',
+              startDate: startDate || null,
+              endDate: endDate || null
+            });
+          }
+        });
+
+        // 使用URL编码格式
+        const formData = new URLSearchParams();
+        formData.append('resumeId', currentResumeId);
+        formData.append('phone', basicInfo.phone || '无');
+        formData.append('gender', basicInfo.gender || '其他');
+        formData.append('birthday', basicInfo.birthday || '');
+        formData.append('currentLocation', basicInfo.currentLocation || '无');
+        formData.append('residentLocation', basicInfo.residentLocation || '无');
+        formData.append('intention', basicInfo.intention || '无');
+        formData.append('experienceSummary', basicInfo.experienceSummary || '无');
+
+        // 发送基本信息更新请求
+        const basicResponse = await fetch('/ipin_war/ResumeApiServlet', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: formData.toString()
+        });
+
+        const basicResult = await basicResponse.json();
+        if (!basicResult.success) {
+          throw new Error('基本信息保存失败: ' + basicResult.message);
+        }
+
+        // 发送工作经历更新请求
+        if (workExperiences.length > 0) {
+          const experienceData = new URLSearchParams();
+          experienceData.append('resumeId', currentResumeId);
+          experienceData.append('experiences', JSON.stringify(workExperiences));
+          
+          const experienceResponse = await fetch('/ipin_war/ResumeExperienceApiServlet', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: experienceData.toString()
+          });
+          
+          const experienceResult = await experienceResponse.json();
+          if (!experienceResult.success) {
+            console.warn('工作经历保存失败: ' + experienceResult.message);
+          }
+        }
+
+        // 发送技能信息更新请求
+        if (skills.length > 0) {
+          const skillData = new URLSearchParams();
+          skillData.append('resumeId', currentResumeId);
+          skillData.append('skills', JSON.stringify(skills));
+          
+          const skillResponse = await fetch('/ipin_war/ResumeSkillApiServlet', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: skillData.toString()
+          });
+          
+          const skillResult = await skillResponse.json();
+          if (!skillResult.success) {
+            console.warn('技能信息保存失败: ' + skillResult.message);
+          }
+        }
+
+        // 发送教育经历更新请求
+        if (educations.length > 0) {
+          const educationData = new URLSearchParams();
+          educationData.append('resumeId', currentResumeId);
+          educationData.append('educations', JSON.stringify(educations));
+          
+          const educationResponse = await fetch('/ipin_war/ResumeEducationApiServlet', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: educationData.toString()
+          });
+          
+          const educationResult = await educationResponse.json();
+          if (!educationResult.success) {
+            console.warn('教育经历保存失败: ' + educationResult.message);
+          }
+        }
+
+        alert('保存成功！');
+        window.location.href = 'jobseeker_resume_displayInList.html';
+        
+      } catch (error) {
+        console.error('保存失败:', error);
+        alert('保存失败: ' + error.message);
+      }
+    }
+  });
+
+  // 取消编辑
+  document.getElementById('cancel-edit').addEventListener('click', function() {
+    if (confirm('确定要取消编辑吗？未保存的改动将丢失。')) {
+      window.location.href = 'jobseeker_resume_displayInList.html';
+    }
+  });
+
+  // 添加工作经历
+  document.getElementById('add-work-experience').addEventListener('click', function() {
+    const container = document.getElementById('work-experience-content');
+    const currentItems = container.querySelectorAll('.work-experience-item');
+    const newIndex = currentItems.length + 1;
+    
+    const newItem = document.createElement('div');
+    newItem.className = 'work-experience-item';
+    newItem.style.cssText = 'margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;';
+    newItem.innerHTML = `
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="color: #3498db;">经历 #${newIndex}</h3>
+        <button type="button" class="btn btn-outline delete-btn remove-experience">
+          <i class="fas fa-times"></i> 删除
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">公司/项目名称</label>
+        <input type="text" class="form-control" name="experience_company[]" placeholder="例如：阿里巴巴/电商平台开发">
+      </div>
+      <div class="form-group">
+        <label class="form-label">职位/角色</label>
+        <input type="text" class="form-control" name="experience_title[]" placeholder="例如：Java开发工程师/项目负责人">
+      </div>
+      <div class="form-group">
+        <label class="form-label">时间</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="date" class="form-control" name="experience_start_date[]" style="flex: 1;">
+          <span style="line-height: 45px;">至</span>
+          <input type="date" class="form-control" name="experience_end_date[]" style="flex: 1;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">描述</label>
+        <textarea class="form-control" name="experience_description[]" rows="3" placeholder="描述您的工作职责或项目内容"></textarea>
+      </div>
+    `;
+    
+    container.appendChild(newItem);
+    
+    // 添加删除事件
+    newItem.querySelector('.remove-experience').addEventListener('click', function() {
+      if (confirm('确定要删除这条经历吗？')) {
+        newItem.remove();
+      }
+    });
+  });
+
+  // 添加技能
+  document.getElementById('add-skill').addEventListener('click', function() {
+    const container = document.getElementById('skills-content');
+    const currentItems = container.querySelectorAll('.skill-item');
+    const newIndex = currentItems.length + 1;
+    
+    const newItem = document.createElement('div');
+    newItem.className = 'skill-item';
+    newItem.style.cssText = 'margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;';
+    newItem.innerHTML = `
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="color: #3498db;">技能 #${newIndex}</h3>
+        <button type="button" class="btn btn-outline delete-btn remove-skill">
+          <i class="fas fa-times"></i> 删除
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">技能名称</label>
+        <input type="text" class="form-control" name="skill_name[]" placeholder="例如：Java编程">
+      </div>
+      <div class="form-group">
+        <label class="form-label">技能水平</label>
+        <select class="form-select" name="skill_level[]">
+          <option value="">请选择</option>
+          <option value="精通">精通</option>
+          <option value="熟练">熟练</option>
+          <option value="掌握">掌握</option>
+          <option value="了解">了解</option>
+        </select>
+      </div>
+    `;
+    
+    container.appendChild(newItem);
+    
+    // 添加删除事件
+    newItem.querySelector('.remove-skill').addEventListener('click', function() {
+      if (confirm('确定要删除这个技能吗？')) {
+        newItem.remove();
+      }
+    });
+  });
+
+  // 添加教育经历
+  document.getElementById('add-education-experience').addEventListener('click', function() {
+    const container = document.getElementById('education-experience-content');
+    const currentItems = container.querySelectorAll('.education-experience-item');
+    const newIndex = currentItems.length + 1;
+    
+    const newItem = document.createElement('div');
+    newItem.className = 'education-experience-item';
+    newItem.style.cssText = 'margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 6px;';
+    newItem.innerHTML = `
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="color: #3498db;">教育经历 #${newIndex}</h3>
+        <button type="button" class="btn btn-outline delete-btn remove-education">
+          <i class="fas fa-times"></i> 删除
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">学校名称</label>
+        <input type="text" class="form-control" name="education_school[]" placeholder="例如：清华大学">
+      </div>
+      <div class="form-group">
+        <label class="form-label">专业</label>
+        <input type="text" class="form-control" name="education_major[]" placeholder="例如：计算机科学与技术">
+      </div>
+      <div class="form-group">
+        <label class="form-label">学历</label>
+        <select class="form-select" name="education_degree[]">
+          <option value="">请选择</option>
+          <option value="博士">博士</option>
+          <option value="硕士">硕士</option>
+          <option value="本科">本科</option>
+          <option value="大专">大专</option>
+          <option value="高中">高中</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">在校时间</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="date" class="form-control" name="education_start_date[]" style="flex: 1;">
+          <span style="line-height: 45px;">至</span>
+          <input type="date" class="form-control" name="education_end_date[]" style="flex: 1;">
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(newItem);
+    
+    // 添加删除事件
+    newItem.querySelector('.remove-education').addEventListener('click', function() {
+      if (confirm('确定要删除这条教育经历吗？')) {
+        newItem.remove();
+      }
+    });
+  });
+
+  // 导航切换
+  document.querySelectorAll('.edit-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      // 移除所有active类
+      document.querySelectorAll('.edit-nav-item').forEach(nav => nav.classList.remove('active'));
+      // 添加active类到当前项
+      this.classList.add('active');
+      
+      // 滚动到对应区域
+      const sectionId = this.getAttribute('data-section');
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* 退出登录逻辑 */
+  function logout() {
+    if(confirm('确定要退出登录吗？')) {
+      window.location.href = '../login/job_login.html';
+    }
+  }
+</script>
+</body>
+</html>

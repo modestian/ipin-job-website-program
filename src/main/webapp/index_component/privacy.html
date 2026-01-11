@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隐私政策 - iPin爱聘</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            color: #2c3e50;
+            min-height: 100vh;
+            line-height: 1.8;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 模糊背景图 */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80') no-repeat center center;
+            background-size: cover;
+            filter: blur(8px) brightness(0.7);
+            z-index: -2;
+            transform: scale(1.1);
+        }
+
+        /* 半透明遮罩层 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 40px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-top: 80px;
+            margin-bottom: 80px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(to bottom, #3498db, #2ecc71);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            position: relative;
+            font-weight: 700;
+        }
+
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 2px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin: 30px 0 15px;
+            padding-left: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #34495e;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        ul {
+            margin-bottom: 25px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            color: #34495e;
+            line-height: 1.7;
+        }
+
+        .back {
+            margin-top: 50px;
+        }
+
+        .back a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            padding: 12px 24px;
+            border-radius: 6px;
+            background-color: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .back a:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+        }
+
+        .back a i {
+            margin-right: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .back a:hover i {
+            transform: translateX(-5px);
+        }
+
+        /* 装饰元素 - 几何图形 */
+        .decoration {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .triangle {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            top: -50px;
+            right: -50px;
+            transform: rotate(15deg);
+        }
+
+        .circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #3498db 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        .square {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #e74c3c, #f39c12);
+            top: 50%;
+            right: -50px;
+            transform: rotate(45deg);
+        }
+
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .triangle {
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .circle {
+            animation: float 10s ease-in-out infinite 2s;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                margin: 40px 15px;
+                padding: 40px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .decoration {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 背景图 -->
+<div class="bg-image"></div>
+<div class="overlay"></div>
+
+<!-- 装饰几何图形 -->
+<div class="decoration triangle"></div>
+<div class="decoration circle"></div>
+<div class="decoration square"></div>
+
+<div class="container">
+    <h1>隐私政策</h1>
+    <p>iPin爱聘（以下简称"我们"）非常重视用户的隐私和个人信息保护。您在使用我们的服务时，我们可能会收集和使用您的相关信息。我们希望通过本《隐私政策》向您说明，在使用我们的服务时，我们如何收集、使用、储存和分享这些信息，以及我们为您提供的访问、更新、控制和保护这些信息的方式。</p>
+
+    <h2>一、我们收集的信息</h2>
+    <p>我们提供服务时，可能会收集、储存和使用下列与您有关的信息：</p>
+    <ul>
+        <li>您提供的信息：包括但不限于您在注册账户或使用我们的服务时，向我们提供的个人信息。</li>
+        <li>我们在您使用服务过程中获取的信息：包括日志信息、设备信息、位置信息等。</li>
+        <li>来自第三方提供的信息：我们可能会从第三方获取您授权共享的账户信息。</li>
+    </ul>
+
+    <h2>二、信息的存储与保护</h2>
+    <p>我们将在中华人民共和国境内运营中收集和产生的个人信息存储于中华人民共和国境内。我们采取各种预防措施来保护您的个人信息：</p>
+    <ul>
+        <li>我们使用加密技术确保数据的保密性；</li>
+        <li>我们实施访问控制措施，限制只有授权人员才能访问个人信息；</li>
+        <li>我们定期审查信息收集、存储和处理实践，包括物理安全措施。</li>
+    </ul>
+
+    <h2>三、信息的使用</h2>
+    <p>我们可能将在向您提供服务的过程之中所收集的信息用作下列用途：</p>
+    <ul>
+        <li>向您提供服务；</li>
+        <li>帮助我们设计新服务，改善现有服务；</li>
+        <li>使我们更加了解您如何接入和使用我们的服务；</li>
+        <li>软件认证或管理软件升级；</li>
+        <li>让您参与有关我们产品和服务的调查。</li>
+    </ul>
+
+    <h2>四、信息共享</h2>
+    <p>我们不会与任何公司、组织和个人分享您的个人信息，但以下情况除外：</p>
+    <ul>
+        <li>在获取明确同意的情况下共享；</li>
+        <li>根据法律法规规定，或按政府主管部门的强制性要求；</li>
+        <li>为保护iPin爱聘及其关联公司用户或公众的人身财产安全免遭侵害。</li>
+    </ul>
+
+    <div class="back">
+        <a href="../index.html"><i class="fas fa-arrow-left"></i>返回首页</a>
+    </div>
+</div>
+</body>
+</html>

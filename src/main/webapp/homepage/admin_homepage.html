@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 管理员主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            padding-top: 80px;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+        /* 顶部功能区 */
+        .top-nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+        .top-nav .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .top-nav .nav-links a:hover {
+            color: #3498db;
+        }
+        .top-nav .operation-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .top-nav .operation-btn:hover {
+            background: #2980b9;
+        }
+
+        /* 主容器 - 已移除缩放200%的设置 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+    <style>
+        .function-buttons-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .function-btn-vertical {
+            width: 100%;
+            max-width: 420px;
+            min-width: 220px;
+            padding: 28px 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            margin: 0 auto;
+            justify-content: flex-start;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            animation: colorChange 8s infinite alternate;
+        }
+
+        .function-btn-vertical:nth-child(1) {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            animation-delay: 0s;
+        }
+        .function-btn-vertical:nth-child(2) {
+            background: linear-gradient(45deg, #a1c4fd 0%, #c2e9fb 100%);
+            animation-delay: 1s;
+        }
+        .function-btn-vertical:nth-child(3) {
+            background: linear-gradient(45deg, #84fab0 0%, #8fd3f4 100%);
+            animation-delay: 2s;
+        }
+        .function-btn-vertical:nth-child(4) {
+            background: linear-gradient(45deg, #ffc3a0 0%, #ffafbd 100%);
+            animation-delay: 3s;
+        }
+        .function-btn-vertical:nth-child(5) {
+            background: linear-gradient(45deg, #a6c1ee 0%, #fbc2eb 100%);
+            animation-delay: 4s;
+        }
+
+        @keyframes colorChange {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                filter: hue-rotate(30deg);
+            }
+        }
+
+        .function-btn-vertical::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s ease;
+            z-index: -1;
+        }
+
+        .function-btn-vertical:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            animation-play-state: paused;
+        }
+
+        .function-btn-vertical:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* 挤压效果 */
+        .function-buttons-vertical:hover .function-btn-vertical:not(:hover) {
+            transform: scale(0.95);
+            filter: brightness(0.9);
+        }
+
+        .function-btn-vertical .btn-icon {
+            font-size: 32px;
+            margin-right: 22px;
+            margin-bottom: 0;
+            transition: all 0.3s;
+        }
+
+        .function-btn-vertical:hover .btn-icon {
+            transform: scale(1.2);
+        }
+
+        .function-btn-vertical .btn-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .function-btn-vertical:hover .btn-label {
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 600px) {
+            .function-btn-vertical {
+                max-width: 98vw;
+                font-size: 15px;
+                padding: 18px 8px;
+            }
+            .function-btn-vertical .btn-icon {
+                font-size: 24px;
+                margin-right: 10px;
+            }
+        }
+        /*退出弹窗窗口美化*/
+        @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+        @keyframes zoomIn { from {transform:scale(.9)} to {transform:scale(1)} }
+    </style>
+    <style>
+        #logoutPanel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.18);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        #logoutPanel .logout-box {
+            background: #f7f7f7;
+            padding: 32px 28px 22px 28px;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+            min-width: 260px;
+            text-align: center;
+        }
+        #logoutPanel .logout-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 18px;
+        }
+        #confirmLogoutBtn {
+            background: #ffb3b3;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 22px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-right: 18px;
+            transition: background 0.2s;
+        }
+        #confirmLogoutBtn:hover {
+            background: #e74c3c;
+        }
+        #cancelLogoutBtn {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px 22px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, border 0.2s;
+        }
+        #cancelLogoutBtn:hover {
+            background: #f0f0f0;
+            border: 1px solid #bbb;
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部功能区 -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+    </div>
+    <button class="operation-btn" onclick="logout()">退出登录</button>
+</div>
+
+<!-- 主内容区 -->
+<div class="container">
+    <div class="function-buttons-vertical">
+        <a href="../display/admin_info_management.html" class="function-btn-vertical">
+            <div class="btn-icon">👤</div>
+            <div class="btn-label">用户信息管理</div>
+        </a>
+        <a href="../display/admin_jobseeker_info_management.html" class="function-btn-vertical">
+            <div class="btn-icon">🔍</div>
+            <div class="btn-label">求职者信息管理</div>
+        </a>
+        <a href="../display/admin_resume_info_management.html" class="function-btn-vertical">
+            <div class="btn-icon">📄</div>
+            <div class="btn-label">简历信息管理</div>
+        </a>
+        <a href="../display/admin_corporate_info_management.html" class="function-btn-vertical">
+            <div class="btn-icon">🏢</div>
+            <div class="btn-label">企业信息管理</div>
+        </a>
+        <a href="../display/admin_position_info_management.html" class="function-btn-vertical">
+            <div class="btn-icon">💼</div>
+            <div class="btn-label">职位信息管理</div>
+        </a>
+    </div>
+</div>
+
+<!-- 退出确认面板 -->
+<div id="logoutPanel"
+     style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(10,25,40,0.55);backdrop-filter:blur(4px);z-index:1000;justify-content:center;align-items:center;animation:fadeIn .25s ease">
+    <div style="background:linear-gradient(145deg,#1e3c72 0%, #2a5298 100%);color:#fff;border-radius:14px;padding:36px 30px 26px;min-width:280px;text-align:center;box-shadow:0 8px 24px rgba(30,60,114,.45);position:relative;overflow:hidden;animation:zoomIn .3s ease">
+
+        <!-- 装饰小圆 -->
+        <span style="position:absolute;top:-40px;right:-40px;width:80px;height:80px;background:rgba(255,255,255,.08);border-radius:50%"></span>
+        <span style="position:absolute;bottom:-30px;left:-30px;width:60px;height:60px;background:rgba(255,255,255,.08);border-radius:50%"></span>
+
+        <!-- 图标 -->
+        <i class="fas fa-sign-out-alt" style="font-size:26px;margin-bottom:12px;color:#ecf0f1"></i>
+        <div style="font-size:19px;font-weight:600;margin-bottom:22px">确定要退出登录吗？</div>
+
+        <!-- 按钮组 -->
+        <div style="display:flex;justify-content:center;gap:16px">
+            <button id="confirmLogoutBtn"
+                    style="background:#3498db;border:none;border-radius:6px;padding:9px 28px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(52,152,219,.35)"
+                    onmouseover="this.style.background='#2980b9'"
+                    onmouseout="this.style.background='#3498db'">确定</button>
+            <button id="cancelLogoutBtn"
+                    style="background:transparent;border:1px solid #ecf0f1;border-radius:6px;padding:8px 27px;font-size:15px;color:#ecf0f1;cursor:pointer;transition:all .2s"
+                    onmouseover="this.style.background='rgba(255,255,255,.15)'"
+                    onmouseout="this.style.background='transparent'">取消</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 退出登录逻辑，弹出确认面板
+    function logout() {
+        document.getElementById('logoutPanel').style.display = 'flex';
+    }
+    // 绑定确认和取消按钮事件
+    document.getElementById('confirmLogoutBtn').onclick = function() {
+        window.location.href = '../login/admin_login.html';
+    };
+    document.getElementById('cancelLogoutBtn').onclick = function() {
+        document.getElementById('logoutPanel').style.display = 'none';
+    };
+</script>
+</body>
+</html>

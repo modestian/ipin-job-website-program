@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务条款 - iPin爱聘</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            color: #2c3e50;
+            min-height: 100vh;
+            line-height: 1.8;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 模糊背景图 */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80') no-repeat center center;
+            background-size: cover;
+            filter: blur(8px) brightness(0.7);
+            z-index: -2;
+            transform: scale(1.1);
+        }
+
+        /* 半透明遮罩层 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 40px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-top: 80px;
+            margin-bottom: 80px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(to bottom, #3498db, #2ecc71);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            position: relative;
+            font-weight: 700;
+        }
+
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 2px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #34495e;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .back {
+            margin-top: 50px;
+        }
+
+        .back a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            padding: 12px 24px;
+            border-radius: 6px;
+            background-color: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .back a:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+        }
+
+        .back a i {
+            margin-right: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .back a:hover i {
+            transform: translateX(-5px);
+        }
+
+        /* 装饰元素 - 几何图形 */
+        .decoration {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .triangle {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            top: -50px;
+            right: -50px;
+            transform: rotate(15deg);
+        }
+
+        .circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #3498db 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        .square {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #e74c3c, #f39c12);
+            top: 50%;
+            right: -50px;
+            transform: rotate(45deg);
+        }
+
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .triangle {
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .circle {
+            animation: float 10s ease-in-out infinite 2s;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                margin: 40px 15px;
+                padding: 40px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .decoration {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 背景图 -->
+<div class="bg-image"></div>
+<div class="overlay"></div>
+
+<!-- 装饰几何图形 -->
+<div class="decoration triangle"></div>
+<div class="decoration circle"></div>
+<div class="decoration square"></div>
+
+<div class="container">
+    <h1>服务条款</h1>
+    <p>欢迎使用iPin爱聘服务，使用前请阅读以下条款：</p>
+    <p>1. 服务说明：iPin爱聘是一个专业的招聘求职平台，为用户提供人才匹配服务。</p>
+    <p>2. 用户责任：用户应提供真实、准确的个人信息，不得发布虚假或违法信息。</p>
+    <p>3. 隐私政策：我们承诺保护用户隐私，详细内容请参阅我们的隐私政策。</p>
+    <p>4. 服务变更：我们保留随时修改或中断服务的权利，恕不另行通知。</p>
+    <p>5. 免责声明：在法律规定范围内，我们对因使用服务产生的任何间接损失不承担责任。</p>
+    <p>6. 法律适用：本条款受中华人民共和国法律管辖并依其解释。</p>
+
+    <div class="back">
+        <a href="../index.html"><i class="fas fa-arrow-left"></i>返回首页</a>
+    </div>
+</div>
+</body>
+</html>

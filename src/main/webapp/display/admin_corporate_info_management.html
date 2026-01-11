@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 企业信息管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:0;background:url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;min-height:100vh;color:#333}
+        body::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:0}
+        .header{background:#000;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.1);position:relative;z-index:10}
+        .header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(255,255,255,.3),rgba(255,255,255,.8),rgba(255,255,255,.3))}
+        .logo{font-size:22px;font-weight:bold;position:relative;padding-left:30px}
+        .logo::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:24px;height:24px;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>')no-repeat;background-size:contain}
+        .user-info{display:flex;align-items:center;gap:20px}
+        .user-info a{color:#fff;text-decoration:none;font-size:14px;padding:5px 10px;border-radius:4px;transition:.3s}
+        .user-info a:hover{background:rgba(255,255,255,.2)}
+        .main-content{padding:25px;background:transparent;position:relative;z-index:2}
+        .edit-container{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:30px;margin:0 auto;max-width:900px}
+        .form-header{font-size:20px;font-weight:bold;color:#1565c0;margin-bottom:25px;padding-bottom:15px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+        .btn-primary{background:#1565c0;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-primary:hover{background:#0d47a1}
+        table{width:100%;border-collapse:collapse;margin-bottom:20px}
+        th,td{padding:14px 12px;text-align:left;border-bottom:1px solid #f0f0f0}
+        th{background:#f7f9fc;color:#1565c0;font-weight:600}
+        .btn-view{background:#1565c0;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:13px;cursor:pointer}
+        .btn-view:hover{background:#0d47a1}
+        .btn-del{background:#e74c3c;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:13px;cursor:pointer}
+        .btn-del:hover{background:#c0392b}
+        .btn-group{display:flex;gap:8px}
+        .pagination{display:flex;justify-content:center;gap:8px;margin-top:20px}
+        .pagination span{padding:6px 12px;border-radius:4px;cursor:pointer;background:#fff;border:1px solid #d9d9d9}
+        .pagination span.active{background:#1565c0;color:#fff;border-color:#1565c0}
+        .search-container{margin-bottom:20px;display:flex;gap:10px;align-items:center}
+        .search-input{padding:8px 12px;border:1px solid #ddd;border-radius:4px;flex-grow:0;width:300px}
+        .size-1{color:#3498db} /* 小型企业 */
+        .size-2{color:#2ecc71} /* 中型企业 */
+        .size-3{color:#e67e22} /* 大型企业 */
+        .size-4{color:#9b59b6} /* 集团公司 */
+        .logout-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: background .3s;
+            font-size: 15px;
+        }
+        .logout-btn:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">iPin爱聘</div>
+    <button class="logout-btn" onclick="window.location.href='../homepage/admin_homepage.html'">返回主页</button>
+</div>
+
+<div class="main-content">
+    <div class="edit-container">
+        <div class="form-header">
+            <span>企业信息列表</span>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="搜索企业名称或地区..." id="searchInput">
+            <button class="btn-primary" onclick="searchCorporates()">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+
+        <table id="corporateTable">
+            <thead>
+            <tr>
+                <th>企业编号</th>
+                <th>企业名称</th>
+                <th>所在地区</th>
+                <th>企业规模</th>
+                <th>企业类型</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<script>
+    // 企业规模文字映射
+    const sizeMap = {'100-500人':'中型企业', '50-100人':'小型企业', '500-1000人':'大型企业', '1000人以上':'集团公司'};
+
+    let currentPage = 1;
+    const pageSize = 5;
+    let totalCompanies = 0;
+    let totalPages = 0;
+
+    // 加载公司数据
+    async function loadCompanies(page = 1, searchTerm = '') {
+        try {
+            const params = {
+                page: page,
+                pageSize: pageSize
+            };
+
+            if (searchTerm) {
+                params.search = searchTerm;
+            }
+
+            const response = await axios.get('../AdminCompanyApiServlet', { params });
+
+            if (response.data.success) {
+                renderCompanies(response.data.data);
+                totalCompanies = response.data.total;
+                totalPages = response.data.totalPages;
+                currentPage = response.data.page;
+                renderPagination();
+            } else {
+                alert('加载数据失败: ' + response.data.message);
+            }
+        } catch (error) {
+            console.error('加载公司数据失败:', error);
+            alert('加载数据失败: ' + error.message);
+        }
+    }
+
+    function renderCompanies(companies) {
+        const tbody = document.querySelector('#corporateTable tbody');
+        tbody.innerHTML = '';
+
+        if (companies.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">暂无数据</td></tr>';
+            return;
+        }
+
+        companies.forEach(item => {
+            tbody.innerHTML += `
+            <tr>
+                <td>${item.companyId}</td>
+                <td>${item.name}</td>
+                <td>${item.area}</td>
+                <td class="size-${getSizeClass(item.size)}">${sizeMap[item.size] || item.size || '未知'}</td>
+                <td>${item.type}</td>
+                <td>
+                    <div class="btn-group">
+                        <button class="btn-view" onclick="viewDetail(${item.companyId})">查看</button>
+                        <button class="btn-del" onclick="deleteCorporate(${item.companyId})">删除</button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function getSizeClass(size) {
+        if (size.includes('1000人以上')) return '4';
+        if (size.includes('500-1000人')) return '3';
+        if (size.includes('100-500人')) return '2';
+        if (size.includes('50-100人')) return '1';
+        return '2'; // 默认中型企业
+    }
+
+    function renderPagination() {
+        const pager = document.getElementById('pagination');
+        pager.innerHTML = '';
+
+        if (totalPages <= 0) {
+            pager.innerHTML = '<span>暂无数据</span>';
+            return;
+        }
+
+        for (let i = 1; i <= totalPages; i++) {
+            const span = document.createElement('span');
+            span.textContent = i;
+            span.className = i === currentPage ? 'active' : '';
+            span.onclick = () => {
+                currentPage = i;
+                loadCompanies(i);
+            };
+            pager.appendChild(span);
+        }
+    }
+
+    // 搜索功能
+    function searchCorporates() {
+        const searchTerm = document.getElementById('searchInput').value.trim();
+        currentPage = 1;
+        loadCompanies(1, searchTerm);
+    }
+
+    // 操作函数
+    // 操作函数
+    function viewDetail(id) {
+        location.href = `admin_corporate_info_detail.html?company_id=${id}`;
+    }
+
+    async function deleteCorporate(id) {
+        if (confirm('确定要删除该企业信息吗？此操作不可恢复！')) {
+            try {
+                const response = await axios.delete(`/ipin_war/admin_corporate_info_detail_servlet?companyId=${id}`);
+
+                if (response.data.success) {
+                    alert('删除成功');
+                    loadCompanies(currentPage); // 重新加载当前页数据
+                } else {
+                    alert('删除失败: ' + response.data.message);
+                }
+            } catch (error) {
+                console.error('删除公司失败:', error);
+                alert('删除失败，请检查网络连接');
+            }
+        }
+    }
+    // 支持回车键搜索
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    searchCorporates();
+                }
+            });
+        }
+
+        // 初始加载数据
+        loadCompanies();
+    });
+</script>
+</body>
+</html>

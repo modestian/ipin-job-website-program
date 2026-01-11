@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 申请简历详情</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 0;
+        }
+
+        .header {
+            background: #1565c0;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3));
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .logo::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>') no-repeat;
+            background-size: contain;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .user-info a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content {
+            padding: 25px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+        .detail-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .application-info {
+            flex: 1;
+        }
+
+        .application-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .application-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .application-status {
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #1565c0;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-approve {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-reject {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-back {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .main-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .experience-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1565c0;
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .experience-title {
+            font-weight: bold;
+            color: #1565c0;
+        }
+
+        .experience-date {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .experience-company {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .experience-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .skill-item {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 5px;
+        }
+
+        .education-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .education-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .education-school {
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .education-date {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .education-major {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .education-degree {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #e74c3c;
+        }
+
+        .success {
+            text-align: center;
+            padding: 50px;
+            color: #27ae60;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .application-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">iPin爱聘</div>
+        <div class="user-info">
+            <a href="corporate_application_management.html">
+                <i class="fas fa-arrow-left"></i> 返回申请列表
+            </a>
+            <a href="../homepage/corporate_homepage.html">返回主页</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="detail-container">
+            <div id="loading" class="loading">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
+                <p>正在加载申请详情...</p>
+            </div>
+
+            <div id="error" class="error" style="display: none;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 24px; margin-bottom: 10px;"></i>
+                <p id="errorMessage">加载失败</p>
+                <button class="btn btn-back" onclick="window.location.reload()">
+                    <i class="fas fa-redo"></i> 重新加载
+                </button>
+            </div>
+
+            <div id="success" class="success" style="display: none;">
+                <i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px;"></i>
+                <p id="successMessage">操作成功</p>
+                <button class="btn btn-back" onclick="window.location.href='corporate_application_management.html'">
+                    <i class="fas fa-list"></i> 返回申请列表
+                </button>
+            </div>
+
+            <div id="content" style="display: none;">
+                <div class="detail-header">
+                    <div class="application-info">
+                        <div class="application-title" id="jobTitle">职位名称</div>
+                        <div class="application-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-user"></i>
+                                <span id="applicantName">申请人</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-calendar"></i>
+                                <span id="applyDate">申请日期</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-hashtag"></i>
+                                <span id="applyId">申请编号</span>
+                            </div>
+                        </div>
+                        <div class="application-status">
+                            <span id="statusText">申请状态</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 14px; color: #666;">
+                            <i class="fas fa-file-alt"></i> 以下为申请者选择的简历信息
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-approve" id="approveBtn" onclick="approveApplication()">
+                            <i class="fas fa-check"></i> 同意申请
+                        </button>
+                        <button class="btn btn-reject" id="rejectBtn" onclick="rejectApplication()">
+                            <i class="fas fa-times"></i> 拒绝申请
+                        </button>
+                        <button class="btn btn-back" onclick="window.history.back()">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </button>
+                    </div>
+                </div>
+
+                <div class="detail-content">
+                    <div class="main-info">
+                        <!-- 基本信息 -->
+                        <div class="section">
+                            <div class="section-title">
+                                <i class="fas fa-user"></i> 基本信息
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">真实姓名</div>
+                                    <div class="info-value" id="realname">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">性别</div>
+                                    <div class="info-value" id="gender">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">出生日期</div>
+                                    <div class="info-value" id="birthday">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">现居地</div>
+                                    <div class="info-value" id="currentLocation">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">户籍地</div>
+                                    <div class="info-value" id="residentLocation">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">求职意向</div>
+                                    <div class="info-value" id="intention">-</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <div class="info-label">经验总结</div>
+                                <div class="info-value" id="experienceSummary" style="line-height: 1.6;">-</div>
+                            </div>
+                        </div>
+
+                        <!-- 工作经历 -->
+                        <div class="section">
+                            <div class="section-title">
+                                <i class="fas fa-briefcase"></i> 工作/项目经历
+                            </div>
+                            <div id="workExperienceList">
+                                <p style="color: #999; text-align: center;">暂无工作经历</p>
+                            </div>
+                        </div>
+
+                        <!-- 教育经历 -->
+                        <div class="section">
+                            <div class="section-title">
+                                <i class="fas fa-graduation-cap"></i> 教育经历
+                            </div>
+                            <div id="educationList">
+                                <p style="color: #999; text-align: center;">暂无教育经历</p>
+                            </div>
+                        </div>
+
+                        <!-- 技能 -->
+                        <div class="section">
+                            <div class="section-title">
+                                <i class="fas fa-tools"></i> 个人技能
+                            </div>
+                            <div id="skillList">
+                                <p style="color: #999; text-align: center;">暂无技能信息</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentApplyId = null;
+        let currentApplyState = null;
+
+        // 获取URL参数
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // 获取状态文本和样式
+        function getStatusInfo(state) {
+            switch (state) {
+                case 0: return { text: '待处理', class: 'status-pending' };
+                case 1: return { text: '已通过', class: 'status-approved' };
+                case 2: return { text: '已拒绝', class: 'status-rejected' };
+                default: return { text: '未知状态', class: 'status-pending' };
+            }
+        }
+
+        // 加载申请详情
+        async function loadApplicationDetail() {
+            const applyId = getUrlParameter('apply_id');
+            const jobName = getUrlParameter('job_name');
+            
+            if (!applyId) {
+                showError('缺少申请ID参数');
+                return;
+            }
+
+            currentApplyId = applyId;
+
+            try {
+                // 加载申请基本信息
+                const applyResponse = await fetch(`../CorporateApplyApiServlet?applyId=${applyId}`);
+                const applyResult = await applyResponse.json();
+
+                if (!applyResult.success) {
+                    throw new Error(applyResult.message || '加载申请信息失败');
+                }
+
+                const application = applyResult.data;
+                currentApplyState = application.applyState;
+
+                console.log('申请详情数据:', application);
+                console.log('resumeId:', application.resumeId);
+
+                // 更新申请信息
+                document.getElementById('jobTitle').textContent = jobName ? decodeURIComponent(jobName) : '未知职位';
+                document.getElementById('applicantName').textContent = application.applicantName || '未知申请人';
+                document.getElementById('applyDate').textContent = formatDate(application.applyDate);
+                document.getElementById('applyId').textContent = `#${application.applyId}`;
+
+                const statusInfo = getStatusInfo(application.applyState);
+                document.getElementById('statusText').textContent = statusInfo.text;
+                document.getElementById('statusText').className = `status-badge ${statusInfo.class}`;
+
+                // 更新操作按钮状态
+                updateActionButtons(application.applyState);
+
+                // 加载申请者选择的简历信息
+                if (application.resumeId) {
+                    console.log('开始加载简历，ID:', application.resumeId);
+                    await loadSelectedResumeInfo(application.resumeId);
+                } else {
+                    console.log('未找到resumeId，显示空状态');
+                    showEmptyResumeState();
+                }
+
+                // 显示内容
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('加载申请详情失败:', error);
+                showError('加载申请详情失败: ' + error.message);
+            }
+        }
+
+        // 更新操作按钮状态
+        function updateActionButtons(applyState) {
+            const approveBtn = document.getElementById('approveBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+            
+            if (applyState === 0) {
+                // 待处理状态，可以操作
+                approveBtn.disabled = false;
+                rejectBtn.disabled = false;
+            } else {
+                // 已处理状态，禁用操作按钮
+                approveBtn.disabled = true;
+                rejectBtn.disabled = true;
+                approveBtn.textContent = applyState === 1 ? '已通过' : '已拒绝';
+                rejectBtn.textContent = applyState === 2 ? '已拒绝' : '已通过';
+            }
+        }
+
+        // 加载申请者选择的简历信息
+        async function loadSelectedResumeInfo(resumeId) {
+            try {
+                console.log('加载申请者选择的简历，ID:', resumeId);
+                
+                // 加载简历基本信息
+                const basicResponse = await fetch(`../ResumeApiServlet?resumeId=${resumeId}`);
+                const basicResult = await basicResponse.json();
+
+                console.log('简历基本信息响应:', basicResponse.status, basicResponse.statusText);
+                console.log('简历基本信息结果:', basicResult);
+
+                if (basicResult.success && basicResult.data) {
+                    const basicInfo = basicResult.data;
+                    console.log('简历基本信息数据:', basicInfo);
+                    
+                    // 更新基本信息显示
+                    document.getElementById('realname').textContent = basicInfo.realname || '-';
+                    document.getElementById('gender').textContent = basicInfo.gender || '-';
+                    document.getElementById('birthday').textContent = formatDate(basicInfo.birthday);
+                    document.getElementById('currentLocation').textContent = basicInfo.currentLocation || '-';
+                    document.getElementById('residentLocation').textContent = basicInfo.residentLocation || '-';
+                    document.getElementById('intention').textContent = basicInfo.intention || '-';
+                    document.getElementById('experienceSummary').textContent = basicInfo.experienceSummary || '-';
+                } else {
+                    console.log('未找到简历基本信息，错误:', basicResult.message);
+                    showEmptyResumeState();
+                    return;
+                }
+
+                // 加载工作经历
+                await loadWorkExperienceFromDatabase(resumeId);
+                
+                // 加载教育经历
+                await loadEducationFromDatabase(resumeId);
+                
+                // 加载技能
+                await loadSkillsFromDatabase(resumeId);
+
+            } catch (error) {
+                console.error('加载申请者选择的简历失败:', error);
+                showEmptyResumeState();
+            }
+        }
+
+        // 从简历数据库加载工作经历
+        async function loadWorkExperienceFromDatabase(resumeId) {
+            try {
+                console.log('开始加载工作经历，resumeId:', resumeId);
+                const response = await fetch(`../ResumeExperienceApiServlet?resumeId=${resumeId}`);
+                const result = await response.json();
+
+                console.log('工作经历响应状态:', response.status, response.statusText);
+                console.log('工作经历查询结果:', result);
+
+                const container = document.getElementById('workExperienceList');
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(exp => {
+                        html += `
+                            <div class="experience-item">
+                                <div class="experience-header">
+                                    <div class="experience-title">${exp.title || '未知职位'}</div>
+                                    <div class="experience-date">${formatDate(exp.startDate)} - ${formatDate(exp.endDate)}</div>
+                                </div>
+                                <div class="experience-company">${exp.company || '未知公司'}</div>
+                                <div class="experience-description">${exp.description || '暂无描述'}</div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="color: #999; text-align: center;">暂无工作经历</p>';
+                }
+            } catch (error) {
+                console.error('加载工作经历失败:', error);
+                document.getElementById('workExperienceList').innerHTML = '<p style="color: #999; text-align: center;">加载工作经历失败</p>';
+            }
+        }
+
+        // 从简历数据库加载教育经历
+        async function loadEducationFromDatabase(resumeId) {
+            try {
+                console.log('开始加载教育经历，resumeId:', resumeId);
+                const response = await fetch(`../ResumeEducationApiServlet?resumeId=${resumeId}`);
+                const result = await response.json();
+
+                console.log('教育经历响应状态:', response.status, response.statusText);
+                console.log('教育经历查询结果:', result);
+
+                const container = document.getElementById('educationList');
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(edu => {
+                        html += `
+                            <div class="education-item">
+                                <div class="education-header">
+                                    <div class="education-school">${edu.school || '未知学校'}</div>
+                                    <div class="education-date">${formatDate(edu.startDate)} - ${formatDate(edu.endDate)}</div>
+                                </div>
+                                <div class="education-major">${edu.major || '未知专业'}</div>
+                                <div class="education-degree">${edu.degree || '未知学历'}</div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="color: #999; text-align: center;">暂无教育经历</p>';
+                }
+            } catch (error) {
+                console.error('加载教育经历失败:', error);
+                document.getElementById('educationList').innerHTML = '<p style="color: #999; text-align: center;">加载教育经历失败</p>';
+            }
+        }
+
+        // 从简历数据库加载技能
+        async function loadSkillsFromDatabase(resumeId) {
+            try {
+                console.log('开始加载技能，resumeId:', resumeId);
+                const response = await fetch(`../ResumeSkillApiServlet?resumeId=${resumeId}`);
+                const result = await response.json();
+
+                console.log('技能响应状态:', response.status, response.statusText);
+                console.log('技能查询结果:', result);
+
+                const container = document.getElementById('skillList');
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(skill => {
+                        html += `<span class="skill-item">${skill.skillName} (${skill.level})</span>`;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="color: #999; text-align: center;">暂无技能信息</p>';
+                }
+            } catch (error) {
+                console.error('加载技能失败:', error);
+                document.getElementById('skillList').innerHTML = '<p style="color: #999; text-align: center;">加载技能失败</p>';
+            }
+        }
+
+        // 显示空简历状态
+        function showEmptyResumeState() {
+            document.getElementById('realname').textContent = '-';
+            document.getElementById('gender').textContent = '-';
+            document.getElementById('birthday').textContent = '-';
+            document.getElementById('currentLocation').textContent = '-';
+            document.getElementById('residentLocation').textContent = '-';
+            document.getElementById('intention').textContent = '-';
+            document.getElementById('experienceSummary').textContent = '-';
+            
+            document.getElementById('workExperienceList').innerHTML = '<p style="color: #999; text-align: center;">暂无工作经历</p>';
+            document.getElementById('educationList').innerHTML = '<p style="color: #999; text-align: center;">暂无教育经历</p>';
+            document.getElementById('skillList').innerHTML = '<p style="color: #999; text-align: center;">暂无技能信息</p>';
+        }
+
+        // 同意申请
+        async function approveApplication() {
+            if (!currentApplyId) {
+                alert('申请ID无效');
+                return;
+            }
+
+            if (currentApplyState !== 0) {
+                alert('该申请已经处理过了');
+                return;
+            }
+
+            if (!confirm('确定要同意这个申请吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`../CorporateApplyApiServlet?applyId=${currentApplyId}&action=approve`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('申请已通过！');
+                    currentApplyState = 1;
+                    updateActionButtons(1);
+                } else {
+                    throw new Error(result.message || '操作失败');
+                }
+
+            } catch (error) {
+                console.error('同意申请失败:', error);
+                alert('操作失败: ' + error.message);
+            }
+        }
+
+        // 拒绝申请
+        async function rejectApplication() {
+            if (!currentApplyId) {
+                alert('申请ID无效');
+                return;
+            }
+
+            if (currentApplyState !== 0) {
+                alert('该申请已经处理过了');
+                return;
+            }
+
+            if (!confirm('确定要拒绝这个申请吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`../CorporateApplyApiServlet?applyId=${currentApplyId}&action=reject`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('申请已拒绝！');
+                    currentApplyState = 2;
+                    updateActionButtons(2);
+                } else {
+                    throw new Error(result.message || '操作失败');
+                }
+
+            } catch (error) {
+                console.error('拒绝申请失败:', error);
+                alert('操作失败: ' + error.message);
+            }
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('success').style.display = 'block';
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            loadApplicationDetail();
+        });
+    </script>
+</body>
+</html>

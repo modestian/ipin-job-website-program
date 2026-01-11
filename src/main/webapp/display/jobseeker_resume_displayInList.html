@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 简历列表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* 顶部功能区（与 jobseeker_homepage.html 一致） */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .top-nav .nav-links a,
+        .top-nav .operation-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        .top-nav .nav-links a:hover {
+            color: #fff;
+        }
+        .top-nav .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s;
+        }
+        .top-nav .nav-links a:hover::after {
+            width: 100%;
+        }
+        .top-nav .operation-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .top-nav .operation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* 头部操作区 */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            padding: 8px 15px;
+            background-color: rgba(44, 62, 80, 0.8);
+            border-radius: 30px;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+        }
+        .back-btn:hover {
+            background-color: rgba(44, 62, 80, 1);
+            transform: translateY(-2px);
+        }
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .add-resume-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .add-resume-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        .add-resume-btn i {
+            margin-right: 8px;
+        }
+
+        .resume-list-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .no-resume-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 18px;
+        }
+
+        .no-resume-actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .create-resume-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .create-resume-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 0.5fr 2fr 1fr 1fr 1fr;
+            padding: 15px 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+
+        .resume-item {
+            display: grid;
+            grid-template-columns: 0.5fr 2fr 1fr 1fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+            transition: background-color 0.2s;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .resume-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .resume-item:last-child {
+            border-bottom: none;
+        }
+
+        .resume-id {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .resume-title {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .resume-type {
+            color: #3498db;
+        }
+
+        .resume-company {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .resume-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            transition: color 0.2s;
+            padding: 5px;
+        }
+        .action-btn.edit:hover {
+            color: #3498db;
+        }
+        .action-btn.delete:hover {
+            color: #e74c3c;
+        }
+        .action-btn.view {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 6px 18px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .action-btn.view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+        .page-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        .page-btn.active {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .top-nav {
+                padding: 15px 20px;
+            }
+            .top-nav .nav-links {
+                gap: 15px;
+            }
+            .list-header,
+            .resume-item {
+                grid-template-columns: 1fr 2fr 1fr;
+                gap: 10px;
+            }
+            .resume-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部功能区（与 jobseeker_homepage.html 一致） -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+        <a href="../homepage/jobseeker_homepage.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            返回首页
+        </a>
+        <button class="add-resume-btn" onclick="createResume()">
+            <i class="fas fa-plus"></i>
+            添加简历
+        </button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="resume-list-container">
+        <!-- 无简历时显示的消息 -->
+        <div id="noResumeMessage" class="no-resume-message" style="display: none;">
+            <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 20px; color: rgba(255, 255, 255, 0.5);"></i>
+            <p>您还没有简历，请添加一份简历。</p>
+            <div class="no-resume-actions">
+                <button class="create-resume-btn" onclick="createResume()">
+                    <i class="fas fa-plus"></i>
+                    创建简历
+                </button>
+            </div>
+        </div>
+
+        <!-- 简历列表 -->
+        <div id="resumeList" style="display: none;">
+            <div class="list-header">
+                <div>编号</div>
+                <div>姓名</div>
+                <div>求职意向</div>
+                <div>邮箱</div>
+                <div>操作</div>
+            </div>
+            <div id="resumeItems"></div>
+        </div>
+
+        <!-- 分页 -->
+        <div id="pagination" class="pagination" style="display: none;"></div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let pageSize = 5;
+
+    // 页面加载时检查简历数据
+    window.addEventListener('load', function() {
+        checkResumeData();
+    });
+
+    // 检查是否有简历数据
+    async function checkResumeData() {
+        try {
+            const response = await fetch('../ResumeApiServlet');
+            const result = await response.json();
+
+            console.log('接收到的简历数据:', result);
+
+            if (result.success && result.data && result.data.length > 0) {
+                // 有简历数据，显示简历列表
+                document.getElementById('noResumeMessage').style.display = 'none';
+                document.getElementById('resumeList').style.display = 'block';
+                document.getElementById('pagination').style.display = 'flex';
+
+                totalPages = result.totalPages || 1;
+                displayResumes(result.data);
+                displayPagination();
+            } else {
+                // 没有简历数据，显示添加简历按钮
+                document.getElementById('noResumeMessage').style.display = 'block';
+                document.getElementById('resumeList').style.display = 'none';
+                document.getElementById('pagination').style.display = 'none';
+            }
+        } catch (error) {
+            console.error('检查简历数据时发生错误:', error);
+            // 出错时显示添加简历按钮
+            document.getElementById('noResumeMessage').style.display = 'block';
+            document.getElementById('resumeList').style.display = 'none';
+            document.getElementById('pagination').style.display = 'none';
+        }
+    }
+
+    // 显示简历列表
+    function displayResumes(resumes) {
+        const container = document.getElementById('resumeItems');
+        let html = '';
+
+        resumes.forEach((resume, index) => {
+            console.log('处理简历数据:', resume);
+            html += `
+                    <div class="resume-item">
+                        <div class="resume-id">${(currentPage - 1) * pageSize + index + 1}</div>
+                        <div class="resume-title">${resume.realname || resume.name || resume.title || '未命名简历'}</div>
+                        <div class="resume-type">${resume.intention || '未设置'}</div>
+                        <div class="resume-company">${resume.email || '未设置'}</div>
+                        <div class="resume-actions">
+                            <button class="action-btn view" onclick="viewResume(${resume.resumeId})">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="action-btn edit" onclick="editResume(${resume.resumeId})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteResume(${resume.resumeId})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // 显示分页
+    function displayPagination() {
+        const container = document.getElementById('pagination');
+        let html = '';
+
+        // 上一页按钮
+        html += `<button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+
+        // 页码按钮
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            } else if (i === currentPage - 3 || i === currentPage + 3) {
+                html += `<span style="padding: 0 8px; color: rgba(255,255,255,0.7);">...</span>`;
+            }
+        }
+
+        // 下一页按钮
+        html += `<button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+
+        container.innerHTML = html;
+    }
+
+    // 切换页面
+    async function changePage(page) {
+        if (page < 1 || page > totalPages) return;
+
+        currentPage = page;
+        try {
+            const response = await fetch(`../ResumeApiServlet?page=${page}&pageSize=${pageSize}`);
+            const result = await response.json();
+
+            if (result.success) {
+                displayResumes(result.data);
+                displayPagination();
+            }
+        } catch (error) {
+            console.error('加载页面数据失败:', error);
+        }
+    }
+
+    // 创建简历
+    function createResume() {
+        window.location.href = 'jobseeker_resume_create.html';
+    }
+
+    // 查看简历
+    function viewResume(resumeId) {
+        window.location.href = `jobseeker_resume_displayInDetail.html?id=${resumeId}`;
+    }
+
+    // 编辑简历
+    function editResume(resumeId) {
+        window.location.href = `jobseeker_resume_edit.html?id=${resumeId}`;
+    }
+
+    // 删除简历
+    async function deleteResume(resumeId) {
+        if (confirm('确定要删除这份简历吗？')) {
+            try {
+                const response = await fetch(`../ResumeApiServlet?resumeId=${resumeId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('删除成功');
+                    // 重新加载简历数据
+                    checkResumeData();
+                } else {
+                    alert('删除失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('删除简历失败:', error);
+                alert('删除失败，请检查网络连接');
+            }
+        }
+    }
+</script>
+</body>
+</html>

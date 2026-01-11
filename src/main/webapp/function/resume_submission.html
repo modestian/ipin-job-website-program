@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 企业列表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0')
+            no-repeat center center;
+            background-size: cover;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 70%;
+            margin: 0 auto;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            padding: 8px 15px;
+            background-color: rgba(44, 62, 80, 0.8);
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(44, 62, 80, 1);
+        }
+
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            width: 300px;
+            transition: width 0.3s;
+        }
+
+        .search-input:focus {
+            width: 350px;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.5);
+        }
+
+        .search-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .search-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .search-btn i {
+            margin-right: 8px;
+        }
+
+        .corporate-list-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 3fr 1.5fr 1fr;
+            padding: 15px 20px;
+            background-color: #f5f7fa;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .corporate-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr 3fr 1.5fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .corporate-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .corporate-item:last-child {
+            border-bottom: none;
+        }
+
+        .corporate-id {
+            color: #7f8c8d;
+        }
+
+        .corporate-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .corporate-address {
+            color: #34495e;
+        }
+
+        .corporate-type {
+            color: #3498db;
+        }
+
+        .corporate-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.2s;
+            padding: 5px;
+        }
+
+        .action-btn.view:hover {
+            color: #3498db;
+        }
+
+        .action-btn.collect:hover {
+            color: #e74c3c;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        .page-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .no-corporates {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .no-corporates i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+        }
+
+        .no-corporates p {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .container {
+                width: 85%;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                width: 90%;
+            }
+
+            .list-header, .corporate-item {
+                grid-template-columns: 1fr 2fr 2fr 1fr;
+            }
+
+            .list-header div:nth-child(2),
+            .corporate-item div:nth-child(2) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                padding: 20px 10px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .search-input:focus {
+                width: 100%;
+            }
+
+            .list-header, .corporate-item {
+                grid-template-columns: 1fr 2fr 1fr;
+                font-size: 14px;
+            }
+
+            .list-header div:nth-child(3),
+            .corporate-item div:nth-child(3) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-actions">
+        <a href="../homepage/jobseeker_homepage.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> 返回主页
+        </a>
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="搜索企业名称、地址、类型...">
+            <button class="search-btn">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+    </div>
+
+    <div class="corporate-list-container">
+        <div class="list-header">
+            <div>企业编号</div>
+            <div>企业名称</div>
+            <div>企业地址</div>
+            <div>企业类型</div>
+            <div>操作</div>
+        </div>
+
+        <!-- 企业列表项 -->
+        <div class="corporate-item">
+            <div class="corporate-id">CPY001</div>
+            <div class="corporate-name">科技无限有限公司</div>
+            <div class="corporate-address">北京市海淀区中关村科技园</div>
+            <div class="corporate-type">民营企业</div>
+            <div class="corporate-actions">
+                <button class="action-btn view" title="查看详情"><i class="fas fa-eye"></i></button>
+                <button class="action-btn collect" title="收藏"><i class="fas fa-star"></i></button>
+            </div>
+        </div>
+
+        <div class="corporate-item">
+            <div class="corporate-id">CPY002</div>
+            <div class="corporate-name">未来数据科技</div>
+            <div class="corporate-address">上海市浦东新区张江高科技园区</div>
+            <div class="corporate-type">合资企业</div>
+            <div class="corporate-actions">
+                <button class="action-btn view" title="查看详情"><i class="fas fa-eye"></i></button>
+                <button class="action-btn collect" title="收藏"><i class="fas fa-star"></i></button>
+            </div>
+        </div>
+
+        <div class="corporate-item">
+            <div class="corporate-id">CPY003</div>
+            <div class="corporate-name">创新金融服务</div>
+            <div class="corporate-address">广东省深圳市南山区科技园</div>
+            <div class="corporate-type">上市公司</div>
+            <div class="corporate-actions">
+                <button class="action-btn view" title="查看详情"><i class="fas fa-eye"></i></button>
+                <button class="action-btn collect" title="收藏"><i class="fas fa-star"></i></button>
+            </div>
+        </div>
+
+        <div class="corporate-item">
+            <div class="corporate-id">CPY004</div>
+            <div class="corporate-name">智慧医疗集团</div>
+            <div class="corporate-address">浙江省杭州市西湖区</div>
+            <div class="corporate-type">国有企业</div>
+            <div class="corporate-actions">
+                <button class="action-btn view" title="查看详情"><i class="fas fa-eye"></i></button>
+                <button class="action-btn collect" title="收藏"><i class="fas fa-star"></i></button>
+            </div>
+        </div>
+
+        <div class="corporate-item">
+            <div class="corporate-id">CPY005</div>
+            <div class="corporate-name">绿色能源科技</div>
+            <div class="corporate-address">江苏省苏州市工业园区</div>
+            <div class="corporate-type">外资企业</div>
+            <div class="corporate-actions">
+                <button class="action-btn view" title="查看详情"><i class="fas fa-eye"></i></button>
+                <button class="action-btn collect" title="收藏"><i class="fas fa-star"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分页控件 -->
+    <div class="pagination">
+        <button class="page-btn" id="prevPage" disabled>
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">4</button>
+        <button class="page-btn">5</button>
+        <button class="page-btn" id="nextPage">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // 搜索功能
+    const searchInput = document.querySelector('.search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    function handleSearch() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const corporateItems = document.querySelectorAll('.corporate-item');
+
+        corporateItems.forEach(item => {
+            const id = item.querySelector('.corporate-id').textContent.toLowerCase();
+            const name = item.querySelector('.corporate-name').textContent.toLowerCase();
+            const address = item.querySelector('.corporate-address').textContent.toLowerCase();
+            const type = item.querySelector('.corporate-type').textContent.toLowerCase();
+
+            if (id.includes(searchTerm) || name.includes(searchTerm) ||
+                address.includes(searchTerm) || type.includes(searchTerm)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    });
+
+    // 分页功能
+    const pageBtns = document.querySelectorAll('.page-btn:not(#prevPage):not(#nextPage)');
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    let currentPage = 1;
+    const totalPages = 5;
+
+    function updatePagination() {
+        // 更新按钮状态
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+
+        // 更新活跃页码
+        pageBtns.forEach((btn, index) => {
+            const pageNum = index + 1;
+            if (pageNum === currentPage) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // 这里可以添加实际分页逻辑，如加载对应页数据
+    }
+
+    pageBtns.forEach((btn, index) => {
+        btn.addEventListener('click', () => {
+            currentPage = index + 1;
+            updatePagination();
+        });
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            updatePagination();
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+            currentPage++;
+            updatePagination();
+        }
+    });
+
+    // 查看详情按钮事件
+    document.querySelectorAll('.action-btn.view').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const corporateId = this.closest('.corporate-item').querySelector('.corporate-id').textContent;
+            const corporateName = this.closest('.corporate-item').querySelector('.corporate-name').textContent;
+            // 跳转到企业详情页
+            window.location.href = `corporate_display.html?id=${encodeURIComponent(corporateId)}&name=${encodeURIComponent(corporateName)}`;
+        });
+    });
+
+    // 收藏按钮事件
+    document.querySelectorAll('.action-btn.collect').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isCollected = this.classList.contains('collected');
+            if (isCollected) {
+                this.classList.remove('collected');
+                this.style.color = '';
+                alert('已取消收藏');
+            } else {
+                this.classList.add('collected');
+                this.style.color = '#e74c3c';
+                alert('收藏成功');
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 企业信息管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0')
+            no-repeat center center;
+            background-size: cover;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+        .header {
+            background: #000;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            padding: 25px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+        .edit-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+            padding: 30px;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+
+        .form-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1565c0;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #0d47a1;
+        }
+
+        .btn-secondary {
+            background: #7f8c8d;
+            color: #fff;
+            margin-right: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #555;
+        }
+
+        .action-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .success-message {
+            color: #2ecc71;
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">iPin爱聘 - 企业信息管理</div>
+    <div>
+        <a href="admin_corporate_info_management.html" style="color: #fff; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="edit-container">
+        <div class="form-header">
+            <i class="fas fa-building"></i>
+            <span>编辑企业信息</span>
+        </div>
+
+        <form id="companyForm" style="display: flex; gap: 32px; align-items: flex-start;">
+            <div style="flex: 1;">
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="companyId">企业编号</label>
+                            <input type="text" class="form-control" id="companyId" readonly>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="userId">企业管理员ID</label>
+                            <input type="text" class="form-control" id="userId" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">企业名称</label>
+                    <input type="text" class="form-control" id="name" required>
+                    <div id="name-error" class="error-message"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="area">所在地区</label>
+                            <input type="text" class="form-control" id="area" required>
+                            <div id="area-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="size">企业规模</label>
+                            <input type="text" class="form-control" id="size" required>
+                            <div id="size-error" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="type">企业类型</label>
+                    <input type="text" class="form-control" id="type" required>
+                    <div id="type-error" class="error-message"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="brief">企业简介</label>
+                    <textarea class="form-control" id="brief" required></textarea>
+                    <div id="brief-error" class="error-message"></div>
+                </div>
+
+                <div id="success-message" class="success-message" style="display: none;"></div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                </div>
+            </div>
+            <div style="min-width: 160px; max-width: 220px; text-align: center;">
+                <img id="companyImgDisplay" src="" alt="企业图片" style="width: 160px; height: 160px; object-fit: cover; border-radius: 8px; background: #f4f4f4; border: 1px solid #eee; cursor: pointer;" title="点击更换图片"/>
+                <div id="companyImgNone" style="color: #aaa; font-size: 14px; margin-top: 10px; display: none;">无企业图片</div>
+                <input type="file" id="companyImgFile" accept="image/*" style="display:none;" />
+                <button type="button" class="btn btn-primary" style="margin-top: 12px;" onclick="document.getElementById('companyImgFile').click()">更换图片</button>
+            </div>
+            <input type="hidden" id="companyImg" />
+        </form>
+    </div>
+</div>
+
+<script>
+    // 从URL获取企业ID和操作类型
+    const urlParams = new URLSearchParams(window.location.search);
+    const companyId = urlParams.get('company_id');
+    const action = urlParams.get('action') || 'edit'; // 默认为编辑模式
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if(action === 'add') {
+            document.querySelector('.form-header span').textContent = '添加新企业';
+            document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-plus"></i> 添加';
+            document.getElementById('companyId').value = '新企业';
+            // 用户ID只读
+            document.getElementById('userId').readOnly = true;
+        } else {
+            loadCompanyData();
+        }
+
+        document.getElementById('companyForm').addEventListener('submit', handleFormSubmit);
+
+        // 图片点击更换逻辑（点击图片或按钮都可）
+        const imgDisplay = document.getElementById('companyImgDisplay');
+        imgDisplay.addEventListener('click', function() {
+            document.getElementById('companyImgFile').click();
+        });
+        // 文件选择后预览并存base64
+        document.getElementById('companyImgFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    updateCompanyImgDisplay(evt.target.result);
+                    document.getElementById('companyImg').value = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+    function updateCompanyImgDisplay(url) {
+        const imgDisplay = document.getElementById('companyImgDisplay');
+        const imgNone = document.getElementById('companyImgNone');
+        if (url && url.trim() !== '') {
+            imgDisplay.src = url;
+            imgDisplay.style.display = 'block';
+            imgNone.style.display = 'none';
+        } else {
+            imgDisplay.style.display = 'none';
+            imgNone.style.display = 'block';
+        }
+    }
+
+    // 加载企业数据
+    async function loadCompanyData() {
+        try {
+            const response = await axios.get('/ipin_war/admin_corporate_info_detail_servlet', {
+                params: {
+                    companyId: companyId
+                }
+            });
+
+            if (response.data.success) {
+                const company = response.data.data;
+                // 填充表单数据
+                document.getElementById('companyId').value = company.companyId || '';
+                document.getElementById('userId').value = company.userId || '';
+                document.getElementById('name').value = company.name || '';
+                document.getElementById('area').value = company.area || '';
+                document.getElementById('size').value = company.size || '';
+                document.getElementById('type').value = company.type || '';
+                document.getElementById('companyImg').value = company.companyImg || '';
+                updateCompanyImgDisplay(company.companyImg || '');
+                document.getElementById('brief').value = company.brief || '';
+            } else {
+                throw new Error(response.data.message || '获取企业数据失败');
+            }
+        } catch (error) {
+            console.error('加载企业数据失败:', error);
+            alert('加载企业数据失败: ' + (error.response?.data?.message || error.message));
+            window.location.href = 'admin_corporate_info_management.html';
+        }
+    }
+
+    // 处理表单提交
+    async function handleFormSubmit(event) {
+        event.preventDefault();
+
+        if (!validateForm()) return;
+
+        const formData = {
+            name: document.getElementById('name').value,
+            area: document.getElementById('area').value,
+            size: document.getElementById('size').value,
+            type: document.getElementById('type').value,
+            brief: document.getElementById('brief').value,
+            companyImg: document.getElementById('companyImg').value
+        };
+
+        if(action === 'add') {
+            formData.userId = document.getElementById('userId').value;
+            formData.action = 'add';
+        } else {
+            formData.companyId = companyId;
+            formData.action = 'update';
+        }
+
+        try {
+            const params = new URLSearchParams();
+            Object.keys(formData).forEach(key => params.append(key, formData[key]));
+            const response = await axios.post('/ipin_war/admin_corporate_info_detail_servlet', params);
+
+            if (response.data.success) {
+                alert(action === 'add' ? '添加成功' : '更新成功');
+                window.location.href = 'admin_corporate_info_management.html';
+            } else {
+                throw new Error(response.data.message);
+            }
+        } catch (error) {
+            console.error('操作失败:', error);
+            alert('操作失败: ' + error.message);
+        }
+    }
+
+    // 表单验证
+    function validateForm() {
+        let isValid = true;
+        document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+
+        if (!document.getElementById('name').value.trim()) {
+            document.getElementById('name-error').textContent = '请输入企业名称';
+            isValid = false;
+        }
+
+        if (!document.getElementById('area').value.trim()) {
+            document.getElementById('area-error').textContent = '请输入所在地区';
+            isValid = false;
+        }
+
+        if (!document.getElementById('type').value.trim()) {
+            document.getElementById('type-error').textContent = '请输入企业类型';
+            isValid = false;
+        }
+
+        if (!document.getElementById('brief').value.trim()) {
+            document.getElementById('brief-error').textContent = '请输入企业简介';
+            isValid = false;
+        }
+
+        if (action === 'add' && !document.getElementById('userId').value.trim()) {
+            // 用户ID不可编辑，理论上不会为空
+            // document.getElementById('userId-error').textContent = '请输入用户ID';
+            isValid = false;
+        }
+
+        return isValid;
+    }
+</script>
+</body>
+</html>

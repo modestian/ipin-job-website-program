@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 企业列表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* 顶部功能区（统一风格） */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .top-nav .nav-links a,
+        .top-nav .operation-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        .top-nav .nav-links a:hover {
+            color: #fff;
+        }
+        .top-nav .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s;
+        }
+        .top-nav .nav-links a:hover::after {
+            width: 100%;
+        }
+        .top-nav .operation-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .top-nav .operation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* 头部操作区 */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .back-btn {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            padding: 8px 15px;
+            background-color: rgba(44, 62, 80, 0.8);
+            border-radius: 30px;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+        }
+        .back-btn:hover {
+            background-color: rgba(44, 62, 80, 1);
+            transform: translateY(-2px);
+        }
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            width: 300px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(52, 152, 219, 0.3);
+            width: 350px;
+        }
+
+        .search-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 企业列表容器 */
+        .corporate-list-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 3fr 1.5fr 1fr;
+            padding: 15px 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+
+        .corporate-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr 3fr 1.5fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+            transition: background-color 0.2s;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .corporate-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .corporate-item:last-child {
+            border-bottom: none;
+        }
+
+        .corporate-id {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .corporate-name {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .corporate-address {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .corporate-type {
+            color: #3498db;
+        }
+
+        .corporate-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        /* 查看按钮样式 */
+        .btn-view {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 空状态样式 */
+        .no-corporates {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .no-corporates i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .no-corporates p {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        /* 加载动画 */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #3498db;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 高亮文本 */
+        .highlight {
+            background-color: rgba(255, 249, 196, 0.3);
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* 分页控件 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .page-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 992px) {
+            .list-header, .corporate-item {
+                grid-template-columns: 1fr 2fr 2fr 1fr;
+            }
+
+            .list-header div:nth-child(3),
+            .corporate-item div:nth-child(3) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                padding: 15px 20px;
+            }
+
+            .top-nav .nav-links {
+                gap: 15px;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .search-input:focus {
+                width: 250px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .list-header, .corporate-item {
+                grid-template-columns: 1fr 2fr 1fr;
+                font-size: 14px;
+            }
+
+            .list-header div:nth-child(4),
+            .corporate-item div:nth-child(4) {
+                display: none;
+            }
+
+            .search-input {
+                width: 180px;
+            }
+
+            .search-input:focus {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部功能区（统一风格） -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+        <a href="../homepage/jobseeker_homepage.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            返回首页
+        </a>
+    </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="container">
+    <div class="header-actions">
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="搜索企业名称/地址/类型/简介">
+            <button class="search-btn">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+    </div>
+
+    <div class="corporate-list-container">
+        <div class="list-header">
+            <div>企业编号</div>
+            <div>企业名称</div>
+            <div>企业地址</div>
+            <div>企业类型</div>
+            <div>操作</div>
+        </div>
+
+        <!-- 动态生成的企业列表容器 -->
+        <div id="corporateList">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分页控件 -->
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- 添加Axios库 -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+    // 全局变量
+    let currentPage = 1;
+    const itemsPerPage = 5; // 每页显示的数量
+    let totalCompanies = 0;
+    let allCompanies = [];
+    const searchInput = document.querySelector('.search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    // DOM加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCompanies();
+    });
+
+    // 加载公司数据
+    async function loadCompanies() {
+        try {
+            showLoading();
+
+            const response = await axios.get('/ipin_war/Jobseeker_Corporate_SearchInList_Servlet', {
+                params: {
+                    page: currentPage,
+                    limit: itemsPerPage
+                }
+            });
+
+            allCompanies = response.data.data.companies;
+            totalCompanies = response.data.data.totalCount;
+
+            renderCompanies(allCompanies);
+            updatePagination();
+        } catch (error) {
+            console.error('加载公司数据失败:', error);
+            showNoCompaniesMessage('加载企业数据失败，请刷新重试');
+        }
+    }
+
+    // 显示加载动画
+    function showLoading() {
+        const corporateList = document.getElementById('corporateList');
+        corporateList.innerHTML = `
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+            </div>
+        `;
+    }
+
+    // 渲染公司列表
+    function renderCompanies(companies) {
+        const corporateList = document.getElementById('corporateList');
+        const searchTerm = searchInput.value.trim().toLowerCase();
+
+        if (companies.length === 0) {
+            showNoCompaniesMessage('暂无匹配的企业信息');
+            return;
+        }
+
+        let html = '';
+        companies.forEach(company => {
+            // 高亮显示匹配的文本
+            const highlight = (text) => {
+                if (!text || !searchTerm) return text || '';
+                return text.replace(
+                    new RegExp(searchTerm, 'gi'),
+                    match => `<span class="highlight">${match}</span>`
+                );
+            };
+
+            html += `<div class="corporate-item" data-id="${company.companyId}">
+                <div class="corporate-id">${company.companyId}</div>
+                <div class="corporate-name">${highlight(company.name) || '无名称'}</div>
+                <div class="corporate-address">${highlight(company.area) || '未填写'}</div>
+                <div class="corporate-type">${highlight(company.type) || '未分类'}</div>
+                <div class="corporate-actions">
+                    <button class="btn-view" data-id="${company.companyId}" data-name="${company.name || ''}">
+                        <i class="fas fa-eye"></i> 查看
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        corporateList.innerHTML = html;
+        bindEvents();
+    }
+
+    // 显示无公司消息
+    function showNoCompaniesMessage(message = '暂无企业信息') {
+        const corporateList = document.getElementById('corporateList');
+        corporateList.innerHTML = `
+            <div class="no-corporates">
+                <i class="fas fa-building"></i>
+                <h3>${message}</h3>
+                <p>当前没有可显示的企业信息，请稍后再试</p>
+            </div>
+        `;
+    }
+
+    // 绑定事件
+    function bindEvents() {
+        // 查看详情按钮事件
+        document.querySelectorAll('.btn-view').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const companyId = this.dataset.id;
+                window.location.href = `jobseeker_corporate_displayInDetail.html?id=${encodeURIComponent(companyId)}`;
+            });
+        });
+    }
+
+    // 搜索功能
+    async function handleSearch() {
+        const searchTerm = searchInput.value.trim();
+
+        if (!searchTerm) {
+            loadCompanies();
+            return;
+        }
+
+        try {
+            showLoading();
+
+            const response = await axios.get('/ipin_war/Jobseeker_Corporate_SearchInList_Servlet', {
+                params: {
+                    keyword: searchTerm
+                }
+            });
+
+            // 处理搜索结果，保持与分页查询相同的结构
+            const companies = response.data.data.companies || response.data.data;
+            renderCompanies(companies);
+
+            // 搜索后重置分页并更新分页控件
+            currentPage = 1;
+            totalCompanies = companies.length;
+            updatePagination();
+
+        } catch (error) {
+            console.error('搜索失败:', error);
+            showNoCompaniesMessage('搜索失败，请稍后再试');
+        }
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    });
+
+    // 分页功能
+    function updatePagination() {
+        const totalPages = Math.ceil(totalCompanies / itemsPerPage);
+        const paginationContainer = document.getElementById('pagination');
+
+        // 清除现有页码按钮
+        paginationContainer.innerHTML = '';
+
+        if (totalPages <= 0) {
+            paginationContainer.innerHTML = '<span style="color: rgba(255,255,255,0.7)">暂无数据</span>';
+            return;
+        }
+
+        // 上一页按钮
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'page-btn';
+        prevBtn.id = 'prevPage';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadCompanies();
+            }
+        });
+        paginationContainer.appendChild(prevBtn);
+
+        // 页码按钮
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, startPage + 4);
+
+        for (let i = startPage; i <= endPage; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+            pageBtn.textContent = i;
+            pageBtn.addEventListener('click', () => {
+                currentPage = i;
+                loadCompanies();
+            });
+            paginationContainer.appendChild(pageBtn);
+        }
+
+        // 下一页按钮
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'page-btn';
+        nextBtn.id = 'nextPage';
+        nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadCompanies();
+            }
+        });
+        paginationContainer.appendChild(nextBtn);
+    }
+</script>
+</body>
+</html>

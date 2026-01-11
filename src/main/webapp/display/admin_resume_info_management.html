@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 简历信息管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:0;background:url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;min-height:100vh;color:#333}
+        body::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:0}
+        /* 顶部导航栏样式，参考corporate_info_management */
+        .top-nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #000;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            z-index: 10;
+            height: 50px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+        .logout-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: background .3s;
+            font-size: 15px;
+        }
+        .logout-btn:hover {
+            background: #2980b9;
+        }
+        .main-content {
+            padding: 25px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+            margin-top: 65px; /* 下移，避免被导航栏遮挡 */
+        }
+        .edit-container{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:30px;margin:0 auto;max-width:1200px}
+        .form-header{font-size:20px;font-weight:bold;color:#1565c0;margin-bottom:25px;padding-bottom:15px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+        .btn-primary{background:#1565c0;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-primary:hover{background:#0d47a1}
+        table{width:100%;border-collapse:collapse;margin-bottom:20px}
+        th,td{padding:14px 12px;text-align:left;border-bottom:1px solid #f0f0f0}
+        th{background:#f7f9fc;color:#1565c0;font-weight:600}
+        .btn-view{background:#1565c0;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:13px;cursor:pointer}
+        .btn-view:hover{background:#0d47a1}
+        .btn-edit{background:#3498db;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:13px;cursor:pointer}
+        .btn-edit:hover{background:#2980b9}
+        .btn-del{background:#e74c3c;color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:13px;cursor:pointer}
+        .btn-del:hover{background:#c0392b}
+        .btn-group{display:flex;gap:8px}
+        .pagination{display:flex;justify-content:center;gap:8px;margin-top:20px}
+        .pagination span{padding:6px 12px;border-radius:4px;cursor:pointer;background:#fff;border:1px solid #d9d9d9}
+        .pagination span.active{background:#1565c0;color:#fff;border-color:#1565c0}
+        .search-container{margin-bottom:20px;display:flex;gap:10px;align-items:center}
+        .search-input{padding:8px 12px;border:1px solid #ddd;border-radius:4px;flex-grow:0;width:300px}
+        .gender-male {
+            color: #3498db;
+        }
+        .gender-female {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links"></div>
+    <button class="logout-btn" onclick="window.location.href='../homepage/admin_homepage.html'">返回主页</button>
+</div>
+
+<div class="main-content">
+    <div class="edit-container">
+        <div class="form-header">
+            <span>简历信息列表</span>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="搜索姓名或地址..." id="searchInput">
+            <button class="btn-primary" onclick="searchResumes()">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </div>
+
+        <table id="resumeTable">
+            <thead>
+            <tr>
+                <th>简历编号</th>
+                <th>求职者编号</th>
+                <th>真实姓名</th>
+                <th>性别</th>
+                <th>现居住地</th>
+                <th>户籍所在地</th>
+                <th>联系电话</th>
+                <th>邮箱</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const pageSize = 5;
+    let totalResumes = 0;
+    let totalPages = 0;
+
+    // 加载简历数据
+    async function loadResumes(page = 1, searchTerm = '') {
+        try {
+            const params = new URLSearchParams({
+                page: page,
+                pageSize: pageSize
+            });
+            
+            if (searchTerm) {
+                params.append('search', searchTerm);
+            }
+            
+            const apiUrl = `../AdminResumeApiServlet?${params}`;
+            console.log('正在请求API:', apiUrl);
+            
+            const response = await fetch(apiUrl);
+            console.log('API响应状态:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const result = await response.json();
+            console.log('API响应数据:', result);
+            
+            if (result.success) {
+                renderResumes(result.data);
+                totalResumes = result.total;
+                totalPages = result.totalPages;
+                currentPage = result.page;
+                renderPagination();
+            } else {
+                alert('加载数据失败: ' + result.message);
+            }
+        } catch (error) {
+            console.error('加载简历数据失败:', error);
+            alert('加载数据失败: ' + error.message);
+        }
+    }
+
+    function renderResumes(resumes) {
+        const tbody = document.querySelector('#resumeTable tbody');
+        tbody.innerHTML = '';
+
+        if (resumes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #999;">暂无数据</td></tr>';
+            return;
+        }
+        
+        resumes.forEach(item => {
+            tbody.innerHTML += `
+            <tr>
+                    <td>${item.resumeId}</td>
+                    <td>${item.applicantId}</td>
+                <td>${item.realname}</td>
+                <td class="gender-${item.gender === '男' ? 'male' : 'female'}">${item.gender}</td>
+                    <td>${item.currentLocation}</td>
+                    <td>${item.residentLocation}</td>
+                <td>${item.phone}</td>
+                <td>${item.email}</td>
+                <td>
+                    <div class="btn-group">
+                            <button class="btn-view" onclick="viewDetail(${item.resumeId})">查看</button>
+                            <button class="btn-del" onclick="deleteResume(${item.resumeId})">删除</button>
+                    </div>
+                </td>
+                </tr>`;
+        });
+    }
+
+    function renderPagination() {
+        const pager = document.getElementById('pagination');
+        pager.innerHTML = '';
+
+        if (totalPages <= 0) {
+            pager.innerHTML = '<span>暂无数据</span>';
+            return;
+        }
+        
+        for (let i = 1; i <= totalPages; i++) {
+                const span = document.createElement('span');
+                span.textContent = i;
+                span.className = i === currentPage ? 'active' : '';
+            span.onclick = () => { 
+                currentPage = i; 
+                loadResumes(i); 
+            };
+                pager.appendChild(span);
+        }
+    }
+
+    // 搜索功能
+    function searchResumes() {
+        const searchTerm = document.getElementById('searchInput').value.trim();
+        currentPage = 1;
+        loadResumes(1, searchTerm);
+    }
+
+    // 操作函数
+    function viewDetail(id) {
+        location.href = `admin_resume_info_detail.html?resume_id=${id}`;
+    }
+
+    function editResume(id) {
+        location.href = `resume_edit.html?resume_id=${id}`;
+    }
+
+    async function deleteResume(id) {
+        if (confirm('确定要删除该简历信息吗？此操作不可恢复！')) {
+            try {
+                const response = await fetch(`../AdminResumeApiServlet?resumeId=${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('删除成功');
+                    loadResumes(currentPage); // 重新加载当前页数据
+                } else {
+                    alert('删除失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('删除简历失败:', error);
+                alert('删除失败，请检查网络连接');
+            }
+        }
+    }
+
+    // 支持回车键搜索
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function(event) {
+        if (event.key === 'Enter') {
+            searchResumes();
+        }
+    });
+        }
+        // 初始加载数据
+        loadResumes();
+    });
+    // 新增：监听页面从缓存恢复，强制刷新数据
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            loadResumes();
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 求职者详情</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {font-family:'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:0;background:url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;min-height:100vh;color:#333}
+        body::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:0}
+        .header{background:#000;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.1);position:relative;z-index:10}
+        .header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(255,255,255,.3),rgba(255,255,255,.8),rgba(255,255,255,.3))}
+        .logo{font-size:22px;font-weight:bold;position:relative;padding-left:30px}
+        .logo::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:24px;height:24px;background:url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"white\" d=\"M12 2L4 7v10l8 5 8-5V7l-8-5z\"/></svg>')no-repeat;background-size:contain}
+        .user-info{display:flex;align-items:center;gap:20px}
+        .user-info a{color:#fff;text-decoration:none;font-size:14px;padding:5px 10px;border-radius:4px;transition:.3s}
+        .user-info a:hover{background:rgba(255,255,255,.2)}
+        .main-content{padding:25px;background:transparent;position:relative;z-index:2}
+        .detail-container{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:30px;margin:0 auto;max-width:700px}
+        .detail-header{font-size:20px;font-weight:bold;color:#1565c0;margin-bottom:25px;padding-bottom:15px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+        .btn-group{display:flex;gap:10px}
+        .btn-secondary{background:#7f8c8d;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-secondary:hover{background:#555}
+        .btn-danger{background:#e74c3c;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-danger:hover{background:#c0392b}
+        .btn-primary{
+            background: #1565c0 !important;
+            color: #fff !important;
+            border: none !important;
+            padding: 8px 18px !important;
+            border-radius: 6px !important;
+            font-size: 15px !important;
+            cursor: pointer !important;
+            transition: .2s !important;
+        }
+        .btn-primary:hover{
+            background: #0d47a1 !important;
+        }
+        .detail-content{margin-top:20px}
+        .detail-row{display:flex;margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid #f5f5f5}
+        .detail-label{width:120px;font-weight:600;color:#555}
+        .detail-value{flex:1}
+        .status-active{color:#2ecc71;font-weight:600}
+        .status-inactive{color:#e74c3c;font-weight:600}
+        .error-message{color:#e74c3c;text-align:center;padding:20px;font-weight:bold}
+        .loading-message{color:#3498db;text-align:center;padding:20px;font-weight:bold}
+        .loading-message::before{content:"⏳ ";margin-right:10px}
+        /* New styles for form container */
+        .form-container {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+        .form-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-header i {
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        .form-actions .btn-secondary {
+            padding: 8px 18px;
+        }
+        .form-actions .btn-primary {
+            padding: 8px 18px;
+        }
+        #edit-form-message {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+        }
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">iPin爱聘</div>
+    <div class="user-info">
+        <a href="admin_jobseeker_info_management.html">返回列表</a>
+    </div>
+</div>
+<div class="main-content">
+    <div class="detail-container">
+        <div class="detail-header">
+            <span><i class="fas fa-user-circle"></i> 求职者详细信息</span>
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="btn-primary" id="edit-btn" onclick="enableEditMode()">
+                    <i class="fas fa-edit"></i> 编辑
+                </button>
+                <button class="btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash-alt"></i> 删除
+                </button>
+            </div>
+        </div>
+        <div class="detail-content" id="jobseeker-detail-content">
+            <div class="loading-message">正在加载求职者信息...</div>
+        </div>
+    </div>
+</div>
+<script>
+    let currentApplicantId = null;
+    let currentProfile = null;
+    let isEditMode = false;
+    function renderJobseekerDetail(data, profile) {
+        currentApplicantId = data.applicantId;
+        currentProfile = profile;
+        if (!isEditMode) {
+            let html = `
+                <div class="view-mode" id="view-mode">
+                    <div class="detail-row"><div class="detail-label">求职者编号</div><div class="detail-value">${data.applicantId}</div></div>
+                    <div class="detail-row"><div class="detail-label">用户名</div><div class="detail-value">${data.name}</div></div>
+                    <div class="detail-row"><div class="detail-label">邮箱</div><div class="detail-value">${data.email}</div></div>
+                    <div class="detail-row"><div class="detail-label">真实姓名</div><div class="detail-value">${data.realname || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">状态</div><div class="detail-value"><span class="${data.state === '启用' ? 'status-active' : 'status-inactive'}">${data.state}</span></div></div>
+            `;
+            if (profile) {
+                html += `
+                    <div class="detail-row"><div class="detail-label">意向岗位</div><div class="detail-value">${profile.intendedPosition || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">期望薪资</div><div class="detail-value">${profile.expectedSalary || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">期望城市</div><div class="detail-value">${profile.preferredCity || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">求职类型</div><div class="detail-value">${profile.employmentType || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">到岗时间</div><div class="detail-value">${profile.availability || ''}</div></div>
+                    <div class="detail-row"><div class="detail-label">自我介绍</div><div class="detail-value">${profile.selfIntro || ''}</div></div>
+                `;
+            }
+            html += `</div>`;
+            document.getElementById('jobseeker-detail-content').innerHTML = html;
+        } else {
+            // 编辑模式
+            let html = `
+                <div class="form-container">
+                    <div class="form-header">
+                        <i class="fas fa-user-edit"></i> 编辑求职者
+                    </div>
+                    <form id="editJobseekerForm" autocomplete="off">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-name">用户名</label>
+                            <input class="form-input" type="text" id="edit-name" name="name" value="${data.name}" maxlength="50" required placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-email">邮箱</label>
+                            <input class="form-input" type="email" id="edit-email" name="email" value="${data.email}" maxlength="50" required placeholder="请输入邮箱">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-realname">真实姓名</label>
+                            <input class="form-input" type="text" id="edit-realname" name="realname" value="${data.realname || ''}" maxlength="50" placeholder="请输入真实姓名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-state">状态</label>
+                            <select class="form-select" id="edit-state" name="state" required>
+                                <option value="启用" ${data.state === '启用' ? 'selected' : ''}>启用</option>
+                                <option value="禁用" ${data.state === '禁用' ? 'selected' : ''}>禁用</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-intendedPosition">意向岗位</label>
+                            <input class="form-input" type="text" id="edit-intendedPosition" name="intendedPosition" value="${profile ? (profile.intendedPosition || '') : ''}" maxlength="100" placeholder="如：Java开发、产品经理等">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-expectedSalary">期望薪资</label>
+                            <input class="form-input" type="text" id="edit-expectedSalary" name="expectedSalary" value="${profile ? (profile.expectedSalary || '') : ''}" maxlength="50" placeholder="如：10k-15k/月">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-preferredCity">期望城市</label>
+                            <input class="form-input" type="text" id="edit-preferredCity" name="preferredCity" value="${profile ? (profile.preferredCity || '') : ''}" maxlength="100" placeholder="如：北京、上海等">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-employmentType">求职类型</label>
+                            <select class="form-select" id="edit-employmentType" name="employmentType">
+                                <option value="">请选择</option>
+                                <option value="全职" ${(profile && profile.employmentType === '全职') ? 'selected' : ''}>全职</option>
+                                <option value="实习" ${(profile && profile.employmentType === '实习') ? 'selected' : ''}>实习</option>
+                                <option value="兼职" ${(profile && profile.employmentType === '兼职') ? 'selected' : ''}>兼职</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-availability">到岗时间</label>
+                            <select class="form-select" id="edit-availability" name="availability">
+                                <option value="">请选择</option>
+                                <option value="随时" ${(profile && profile.availability === '随时') ? 'selected' : ''}>随时</option>
+                                <option value="一周内" ${(profile && profile.availability === '一周内') ? 'selected' : ''}>一周内</option>
+                                <option value="两周内" ${(profile && profile.availability === '两周内') ? 'selected' : ''}>两周内</option>
+                                <option value="一个月内" ${(profile && profile.availability === '一个月内') ? 'selected' : ''}>一个月内</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-selfIntro">自我介绍</label>
+                            <textarea class="form-input" id="edit-selfIntro" name="selfIntro" maxlength="500" placeholder="简要介绍自己" style="height:80px;">${profile ? (profile.selfIntro || '') : ''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-password">密码</label>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input class="form-input" type="password" id="edit-password" name="password" value="${data.password}" maxlength="100" required placeholder="请输入密码" style="flex:1;">
+                                <button type="button" id="toggle-edit-password" class="btn-secondary" style="padding: 7px 14px; font-size: 14px;" tabindex="-1">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="cancelEdit()">取消</button>
+                            <button type="submit" class="btn-primary">保存</button>
+                        </div>
+                        <div id="edit-form-message"></div>
+                    </form>
+                </div>`;
+            document.getElementById('jobseeker-detail-content').innerHTML = html;
+            // 密码显示/隐藏
+            document.getElementById('toggle-edit-password').addEventListener('click', function() {
+                const pwdInput = document.getElementById('edit-password');
+                if (pwdInput.type === 'password') {
+                    pwdInput.type = 'text';
+                    this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                } else {
+                    pwdInput.type = 'password';
+                    this.innerHTML = '<i class="fas fa-eye"></i>';
+                }
+            });
+            // 用户名查重
+            const nameInput = document.getElementById('edit-name');
+            const submitBtn = document.querySelector('#editJobseekerForm button[type="submit"]');
+            nameInput.addEventListener('blur', async function() {
+                const name = nameInput.value.trim();
+                const msgDiv = document.getElementById('edit-form-message');
+                if (!name) return;
+                try {
+                    const resp = await fetch(`../AdminJobseekerApiServlet?checkName=${encodeURIComponent(name)}&excludeId=${data.applicantId}`);
+                    const result = await resp.json();
+                    if (result.exists) {
+                        msgDiv.textContent = '用户名已存在，请重新输入';
+                        msgDiv.className = 'error-message';
+                        submitBtn.disabled = true;
+                    } else {
+                        msgDiv.textContent = '';
+                        msgDiv.className = '';
+                        submitBtn.disabled = false;
+                    }
+                } catch (e) {
+                    msgDiv.textContent = '网络错误，无法校验用户名';
+                    msgDiv.className = 'error-message';
+                    submitBtn.disabled = true;
+                }
+            });
+            document.getElementById('editJobseekerForm').addEventListener('submit', saveEdit);
+        }
+    }
+    function enableEditMode() {
+        isEditMode = true;
+        renderJobseekerDetail(window._jobseekerData, window._jobseekerProfile);
+        document.getElementById('edit-btn').style.display = 'none';
+    }
+    function cancelEdit() {
+        isEditMode = false;
+        renderJobseekerDetail(window._jobseekerData, window._jobseekerProfile);
+        document.getElementById('edit-btn').style.display = 'inline-block';
+    }
+    async function saveEdit(event) {
+        event.preventDefault();
+        const data = {
+            applicantId: currentApplicantId,
+            name: document.getElementById('edit-name').value.trim(),
+            email: document.getElementById('edit-email').value.trim(),
+            realname: document.getElementById('edit-realname').value.trim(),
+            state: document.getElementById('edit-state').value,
+            password: document.getElementById('edit-password').value,
+            profile: {
+                intendedPosition: document.getElementById('edit-intendedPosition').value.trim(),
+                expectedSalary: document.getElementById('edit-expectedSalary').value.trim(),
+                preferredCity: document.getElementById('edit-preferredCity').value.trim(),
+                employmentType: document.getElementById('edit-employmentType').value,
+                availability: document.getElementById('edit-availability').value,
+                selfIntro: document.getElementById('edit-selfIntro').value.trim()
+            }
+        };
+        try {
+            const response = await fetch('../AdminJobseekerApiServlet', {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert('保存成功');
+                isEditMode = false;
+                await loadJobseekerDetail();
+                document.getElementById('edit-btn').style.display = 'inline-block';
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        } catch (e) {
+            alert('保存失败，请检查网络连接');
+        }
+    }
+    async function confirmDelete() {
+        if (!currentApplicantId) return;
+        if (confirm('确定要删除该求职者吗？此操作不可恢复！')) {
+            try {
+                const response = await fetch(`../AdminJobseekerApiServlet?applicantId=${currentApplicantId}`, {method: 'DELETE'});
+                const result = await response.json();
+                if (result.success) {
+                    alert('删除成功');
+                    window.location.href = 'admin_jobseeker_info_management.html';
+                } else {
+                    alert('删除失败: ' + result.message);
+                }
+            } catch (error) {
+                alert('删除失败，请检查网络连接');
+            }
+        }
+    }
+    async function loadJobseekerDetail() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const applicantId = urlParams.get('applicantId');
+        if (!applicantId) {
+            document.getElementById('jobseeker-detail-content').innerHTML = '<div class="error-message">缺少求职者ID参数</div>';
+            return;
+        }
+        try {
+            const response = await fetch(`../AdminJobseekerApiServlet?applicantId=${applicantId}`);
+            const result = await response.json();
+            if (result.success && result.data) {
+                window._jobseekerData = result.data;
+                window._jobseekerProfile = result.profile;
+                renderJobseekerDetail(result.data, result.profile);
+            } else {
+                document.getElementById('jobseeker-detail-content').innerHTML = `<div class="error-message">${result.message || '未找到求职者信息'}</div>`;
+            }
+        } catch (error) {
+            document.getElementById('jobseeker-detail-content').innerHTML = '<div class="error-message">加载失败，请检查网络连接</div>';
+        }
+    }
+    document.addEventListener('DOMContentLoaded', loadJobseekerDetail);
+</script>
+</body>
+</html> 

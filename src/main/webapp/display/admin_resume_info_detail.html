@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>iPin爱聘 - 简历详情</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;
+      min-height: 100vh;
+      color: #333;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,.5);
+      z-index: 0;
+    }
+    .header {
+      background: #000;
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,.1);
+      position: relative;
+      z-index: 10;
+    }
+    .header::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(255,255,255,.3), rgba(255,255,255,.8), rgba(255,255,255,.3));
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      position: relative;
+      padding-left: 30px;
+    }
+    .logo::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>') no-repeat;
+      background-size: contain;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .user-info a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: .3s;
+    }
+    .user-info a:hover {
+      background: rgba(255,255,255,.2);
+    }
+    .main-content {
+      padding: 25px;
+      background: transparent;
+      position: relative;
+      z-index: 2;
+    }
+    .detail-container {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+      padding: 30px;
+      margin: 0 auto;
+      max-width: 900px;
+    }
+    .detail-header {
+      font-size: 20px;
+      font-weight: bold;
+      color: #1565c0;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title {
+      font-size: 18px;
+      color: #1565c0;
+      margin: 30px 0 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: #1565c0;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .btn-primary:hover {
+      background: #0d47a1;
+    }
+    .btn-secondary {
+      background: #7f8c8d;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .btn-secondary:hover {
+      background: #555;
+    }
+    .btn-danger {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+    .detail-content {
+      margin-top: 20px;
+    }
+    .detail-row {
+      display: flex;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .detail-label {
+      width: 120px;
+      font-weight: 600;
+      color: #555;
+    }
+    .detail-value {
+      flex: 1;
+    }
+    .avatar-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #eee;
+    }
+    .resume-section {
+      margin-bottom: 30px;
+    }
+    .experience-item, .education-item, .skill-item {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 6px;
+    }
+    .experience-header, .education-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .experience-title, .education-title {
+      font-weight: 600;
+      color: #1565c0;
+    }
+    .experience-date, .education-date {
+      color: #777;
+    }
+    .experience-company, .education-school {
+      color: #333;
+      margin-bottom: 5px;
+    }
+    .experience-description, .education-major {
+      color: #555;
+      line-height: 1.6;
+    }
+    .skill-item {
+      display: inline-block;
+      padding: 5px 15px;
+      background: #e3f2fd;
+      border-radius: 20px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    .skill-name {
+      font-weight: 600;
+    }
+    .skill-level {
+      color: #666;
+      font-size: 0.9em;
+    }
+    .view-count {
+      color: #1565c0;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">iPin爱聘</div>
+  <div class="user-info">
+    <a href="admin_resume_info_management.html"><i class="fas fa-list"></i> 简历列表</a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="detail-container">
+    <div class="detail-header">
+      <span><i class="fas fa-file-alt"></i> 简历详细信息</span>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="window.history.back()">
+          <i class="fas fa-arrow-left"></i> 返回
+        </button>
+        <button class="btn-danger" onclick="confirmDelete()">
+          <i class="fas fa-trash-alt"></i> 删除
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-content" id="resume-detail-content">
+      <!-- 基本信息 -->
+      <div class="resume-section">
+        <div class="section-title"><i class="fas fa-user"></i> 基本信息</div>
+        <div class="detail-row">
+          <div class="detail-label">简历编号</div>
+          <div class="detail-value" id="resume-id">R10001</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">求职者编号</div>
+          <div class="detail-value" id="applicant-id">A10001</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">真实姓名</div>
+          <div class="detail-value" id="realname">张明</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">性别</div>
+          <div class="detail-value" id="gender">男</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">生日</div>
+          <div class="detail-value" id="birthday">1990-05-15</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">现居地点</div>
+          <div class="detail-value" id="current-location">北京市海淀区</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">户籍地</div>
+          <div class="detail-value" id="resident-location">河北省石家庄市</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">联系电话</div>
+          <div class="detail-value" id="phone">13800138000</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">邮箱</div>
+          <div class="detail-value" id="email">zhangming@example.com</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">求职意向</div>
+          <div class="detail-value" id="intention">Java高级开发工程师</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">经验总结</div>
+          <div class="detail-value" id="experience-summary" style="white-space: pre-line;">5年Java开发经验，熟悉Spring Boot、微服务架构和分布式系统设计。主导开发过多个大型电商平台后端系统。</div>
+        </div>
+      </div>
+
+      <!-- 教育经历 -->
+      <div class="resume-section">
+        <div class="section-title"><i class="fas fa-graduation-cap"></i> 教育经历</div>
+        <div class="education-item">
+          <div class="education-header">
+            <div class="education-title">清华大学</div>
+            <div class="education-date">2010.09 - 2014.06</div>
+          </div>
+          <div class="education-school">计算机科学与技术 | 本科</div>
+        </div>
+        <div class="education-item">
+          <div class="education-header">
+            <div class="education-title">北京大学</div>
+            <div class="education-date">2014.09 - 2017.06</div>
+          </div>
+          <div class="education-school">软件工程 | 硕士</div>
+        </div>
+      </div>
+
+      <!-- 工作经历 -->
+      <div class="resume-section">
+        <div class="section-title"><i class="fas fa-briefcase"></i> 工作经历</div>
+        <div class="experience-item">
+          <div class="experience-header">
+            <div class="experience-title">高级Java开发工程师</div>
+            <div class="experience-date">2019.07 - 至今</div>
+          </div>
+          <div class="experience-company">阿里巴巴集团</div>
+          <div class="experience-description">
+            负责电商平台后端系统设计与开发，参与系统架构优化和性能调优。主导开发了订单处理系统，提升了30%的处理效率。
+          </div>
+        </div>
+        <div class="experience-item">
+          <div class="experience-header">
+            <div class="experience-title">Java开发工程师</div>
+            <div class="experience-date">2017.07 - 2019.06</div>
+          </div>
+          <div class="experience-company">百度科技有限公司</div>
+          <div class="experience-description">
+            参与搜索引擎后端开发，负责数据处理模块的设计与实现。优化了索引构建算法，提高了20%的构建速度。
+          </div>
+        </div>
+      </div>
+
+      <!-- 技能 -->
+      <div class="resume-section">
+        <div class="section-title"><i class="fas fa-code"></i> 技能</div>
+        <div class="detail-row">
+          <div class="detail-value">
+            <div class="skill-item">
+              <span class="skill-name">Java</span> - <span class="skill-level">精通</span>
+            </div>
+            <div class="skill-item">
+              <span class="skill-name">Spring Boot</span> - <span class="skill-level">精通</span>
+            </div>
+            <div class="skill-item">
+              <span class="skill-name">MySQL</span> - <span class="skill-level">熟练</span>
+            </div>
+            <div class="skill-item">
+              <span class="skill-name">Redis</span> - <span class="skill-level">熟练</span>
+            </div>
+            <div class="skill-item">
+              <span class="skill-name">Docker</span> - <span class="skill-level">熟悉</span>
+            </div>
+            <div class="skill-item">
+              <span class="skill-name">微服务架构</span> - <span class="skill-level">熟悉</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 动态加载简历详情
+  document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const resumeId = urlParams.get('resume_id');
+    if (!resumeId) {
+      document.getElementById('resume-detail-content').innerHTML = '<div style="color:#e74c3c">缺少简历ID参数</div>';
+      return;
+    }
+    loadResumeDetail(resumeId);
+  });
+
+  async function loadResumeDetail(resumeId) {
+    try {
+      // 1. 基本信息
+      const basicRes = await fetch(`../AdminResumeApiServlet?resumeId=${resumeId}`);
+      let basicData = null;
+      if (basicRes.ok) {
+        const result = await basicRes.json();
+        if (result.success && result.data) {
+          basicData = result.data;
+        }
+      }
+      // 2. 教育经历
+      let educationList = [];
+      try {
+        const eduRes = await fetch(`../ResumeEducationApiServlet?resumeId=${resumeId}`);
+        if (eduRes.ok) {
+          const eduResult = await eduRes.json();
+          if (eduResult.success && Array.isArray(eduResult.data)) {
+            educationList = eduResult.data;
+          }
+        }
+      } catch {}
+      // 3. 工作经历
+      let experienceList = [];
+      try {
+        const expRes = await fetch(`../ResumeExperienceApiServlet?resumeId=${resumeId}`);
+        if (expRes.ok) {
+          const expResult = await expRes.json();
+          if (expResult.success && Array.isArray(expResult.data)) {
+            experienceList = expResult.data;
+          }
+        }
+      } catch {}
+      // 4. 技能
+      let skillList = [];
+      try {
+        const skillRes = await fetch(`../ResumeSkillApiServlet?resumeId=${resumeId}`);
+        if (skillRes.ok) {
+          const skillResult = await skillRes.json();
+          if (skillResult.success && Array.isArray(skillResult.data)) {
+            skillList = skillResult.data;
+          }
+        }
+      } catch {}
+      renderResumeDetail(basicData, educationList, experienceList, skillList);
+    } catch (e) {
+      document.getElementById('resume-detail-content').innerHTML = '<div style="color:#e74c3c">加载简历失败</div>';
+    }
+  }
+
+  function renderResumeDetail(basic, educations, experiences, skills) {
+    // 字段容错
+    function safe(v) { return v == null ? '' : v; }
+    function safeDate(v) { if (!v) return ''; try { return v.length > 10 ? v.substr(0,10) : v; } catch { return ''; } }
+    // 基本信息
+    let html = `<div class="resume-section">
+      <div class="section-title"><i class="fas fa-user"></i> 基本信息</div>
+      <div class="detail-row"><div class="detail-label">简历编号</div><div class="detail-value" id="resume-id">${safe(basic && basic.resumeId)}</div></div>
+      <div class="detail-row"><div class="detail-label">求职者编号</div><div class="detail-value" id="applicant-id">${safe(basic && basic.applicantId)}</div></div>
+      <div class="detail-row"><div class="detail-label">真实姓名</div><div class="detail-value" id="realname">${safe(basic && basic.realname)}</div></div>
+      <div class="detail-row"><div class="detail-label">性别</div><div class="detail-value" id="gender">${safe(basic && basic.gender)}</div></div>
+      <div class="detail-row"><div class="detail-label">生日</div><div class="detail-value" id="birthday">${safeDate(basic && basic.birthday)}</div></div>
+      <div class="detail-row"><div class="detail-label">现居地点</div><div class="detail-value" id="current-location">${safe(basic && basic.currentLocation)}</div></div>
+      <div class="detail-row"><div class="detail-label">户籍地</div><div class="detail-value" id="resident-location">${safe(basic && basic.residentLocation)}</div></div>
+      <div class="detail-row"><div class="detail-label">联系电话</div><div class="detail-value" id="phone">${safe(basic && basic.phone)}</div></div>
+      <div class="detail-row"><div class="detail-label">邮箱</div><div class="detail-value" id="email">${safe(basic && basic.email)}</div></div>
+      <div class="detail-row"><div class="detail-label">求职意向</div><div class="detail-value" id="intention">${safe(basic && basic.intention)}</div></div>
+      <div class="detail-row"><div class="detail-label">经验总结</div><div class="detail-value" id="experience-summary" style="white-space: pre-line;">${safe(basic && basic.experienceSummary)}</div></div>
+    </div>`;
+    // 教育经历
+    html += `<div class="resume-section"><div class="section-title"><i class="fas fa-graduation-cap"></i> 教育经历</div>`;
+    if (educations && educations.length > 0) {
+      for (const edu of educations) {
+        html += `<div class="education-item">
+          <div class="education-header">
+            <div class="education-title">${safe(edu.school)}</div>
+            <div class="education-date">${safeDate(edu.startDate)} - ${safeDate(edu.endDate)}</div>
+          </div>
+          <div class="education-school">${safe(edu.major)} | ${safe(edu.degree)}</div>
+        </div>`;
+      }
+    } else {
+      html += `<div style='color:#999;padding:10px 0 10px 10px;'>暂无教育经历</div>`;
+    }
+    html += `</div>`;
+    // 工作经历
+    html += `<div class="resume-section"><div class="section-title"><i class="fas fa-briefcase"></i> 工作经历</div>`;
+    if (experiences && experiences.length > 0) {
+      for (const exp of experiences) {
+        html += `<div class="experience-item">
+          <div class="experience-header">
+            <div class="experience-title">${safe(exp.title)}</div>
+            <div class="experience-date">${safeDate(exp.startDate)} - ${safeDate(exp.endDate) || '至今'}</div>
+          </div>
+          <div class="experience-company">${safe(exp.company)}</div>
+          <div class="experience-description">${safe(exp.description)}</div>
+        </div>`;
+      }
+    } else {
+      html += `<div style='color:#999;padding:10px 0 10px 10px;'>暂无工作经历</div>`;
+    }
+    html += `</div>`;
+    // 技能
+    html += `<div class="resume-section"><div class="section-title"><i class="fas fa-code"></i> 技能</div><div class="detail-row"><div class="detail-value">`;
+    if (skills && skills.length > 0) {
+      for (const skill of skills) {
+        html += `<div class="skill-item"><span class="skill-name">${safe(skill.skillName)}</span> - <span class="skill-level">${safe(skill.level)}</span></div>`;
+      }
+    } else {
+      html += `<span style='color:#999;'>暂无技能信息</span>`;
+    }
+    html += `</div></div></div>`;
+    document.getElementById('resume-detail-content').innerHTML = html;
+  }
+
+  // 确认删除简历（保留原有逻辑）
+  function confirmDelete() {
+    if (confirm('确定要删除此简历吗？此操作不可撤销！(示例演示，实际不会删除)')) {
+      alert('简历已删除 (示例演示，实际数据不会删除)');
+      // 实际应用中这里应该调用API删除简历
+      // window.location.href = 'admin_resume_management.html';
+    }
+  }
+</script>
+</body>
+</html>

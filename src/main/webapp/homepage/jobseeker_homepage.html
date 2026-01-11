@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPin爱聘 - 求职者主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            position: relative;
+            padding-top: 80px;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* 顶部功能区 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .top-nav .logo {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-nav .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        .top-nav .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        .top-nav .nav-links a:hover {
+            color: #fff;
+        }
+        .top-nav .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s;
+        }
+        .top-nav .nav-links a:hover::after {
+            width: 100%;
+        }
+        .top-nav .operation-btn {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .top-nav .operation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* 气泡按钮区域 */
+        .bubble-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .bubble-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform-style: preserve-3d;
+        }
+
+        .bubble-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: scale(0);
+            transition: transform 0.5s ease;
+            border-radius: 50%;
+        }
+
+        .bubble-btn:hover::before {
+            transform: scale(1);
+        }
+
+        .bubble-btn .btn-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .bubble-btn .btn-label {
+            transition: all 0.3s;
+        }
+
+        .bubble-container:hover .bubble-btn:not(:hover) {
+            transform: scale(0.9) translateZ(-50px);
+            filter: brightness(0.7);
+            opacity: 0.8;
+        }
+
+        .bubble-btn:hover {
+            transform: scale(1.1) translateZ(20px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* 为每个气泡添加不同的颜色效果 */
+        .bubble-btn:nth-child(1) {
+            background: rgba(52, 152, 219, 0.15);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+        .bubble-btn:nth-child(1):hover {
+            background: rgba(52, 152, 219, 0.25);
+        }
+
+        .bubble-btn:nth-child(2) {
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+        .bubble-btn:nth-child(2):hover {
+            background: rgba(46, 204, 113, 0.25);
+        }
+
+        .bubble-btn:nth-child(3) {
+            background: rgba(155, 89, 182, 0.15);
+            border: 1px solid rgba(155, 89, 182, 0.3);
+        }
+        .bubble-btn:nth-child(3):hover {
+            background: rgba(155, 89, 182, 0.25);
+        }
+
+        .bubble-btn:nth-child(4) {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+        .bubble-btn:nth-child(4):hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .bubble-container {
+                flex-direction: column;
+            }
+            .bubble-btn {
+                width: 180px;
+                height: 180px;
+                font-size: 18px;
+            }
+            .bubble-btn .btn-icon {
+                font-size: 40px;
+            }
+            .top-nav {
+                padding: 15px 20px;
+            }
+            .top-nav .nav-links {
+                gap: 15px;
+            }
+        }
+
+        /* 退出弹窗动画 */
+        @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+        @keyframes zoomIn { from {transform:scale(.9)} to {transform:scale(1)} }
+
+        /* 退出弹窗样式 */
+        #logoutPanel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10,25,40,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn .25s ease;
+        }
+        #logoutPanel .logout-box {
+            background: linear-gradient(145deg,#1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            border-radius: 14px;
+            padding: 36px 30px 26px;
+            min-width: 280px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(30,60,114,.45);
+            position: relative;
+            overflow: hidden;
+            animation: zoomIn .3s ease;
+        }
+        #logoutPanel .dec1, #logoutPanel .dec2 {
+            position: absolute;
+            background: rgba(255,255,255,.08);
+            border-radius: 50%;
+        }
+        #logoutPanel .dec1 {
+            top: -40px;
+            right: -40px;
+            width: 80px;
+            height: 80px;
+        }
+        #logoutPanel .dec2 {
+            bottom: -30px;
+            left: -30px;
+            width: 60px;
+            height: 60px;
+        }
+        #logoutPanel .icon {
+            font-size: 26px;
+            margin-bottom: 12px;
+            color: #ecf0f1;
+        }
+        #logoutPanel .title {
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+        #confirmLogoutBtn {
+            background: #3498db;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            margin-right: 16px;
+            transition: all .2s;
+            box-shadow: 0 2px 8px rgba(52,152,219,.35);
+        }
+        #confirmLogoutBtn:hover {
+            background: #2980b9;
+        }
+        #cancelLogoutBtn {
+            background: transparent;
+            border: 1px solid #ecf0f1;
+            border-radius: 6px;
+            padding: 8px 27px;
+            font-size: 15px;
+            color: #ecf0f1;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        #cancelLogoutBtn:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* 注销账号弹窗样式 */
+        #deleteAccountPanel{
+            display:none;position:fixed;inset:0;background:rgba(10,25,40,.55);backdrop-filter:blur(4px);z-index:1000;
+            justify-content:center;align-items:center;animation:fadeIn .25s ease
+        }
+        #deleteAccountPanel>div{
+            background:linear-gradient(145deg,#e74c3c 0%,#c0392b 100%);color:#fff;border-radius:14px;
+            padding:36px 30px 26px;min-width:320px;text-align:center;
+            box-shadow:0 8px 24px rgba(231,76,60,.45);position:relative;overflow:hidden;animation:zoomIn .3s ease
+        }
+        #deleteAccountPanel .dec1,#deleteAccountPanel .dec2{
+            position:absolute;background:rgba(255,255,255,.08);border-radius:50%;
+        }
+        #deleteAccountPanel .dec1{top:-40px;right:-40px;width:80px;height:80px}
+        #deleteAccountPanel .dec2{bottom:-30px;left:-30px;width:60px;height:60px}
+        #deleteAccountPanel input[type="password"]{
+            width:100%;padding:10px;margin:15px 0;border:none;border-radius:6px;
+            background:rgba(255,255,255,.9);color:#333;font-size:14px
+        }
+        #deleteAccountPanel input[type="password"]:focus{
+            outline:none;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.3)
+        }
+        #confirmDeleteBtn{
+            background:#e74c3c;border:none;border-radius:6px;padding:9px 28px;font-size:15px;font-weight:600;color:#fff;
+            margin-right:16px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(231,76,60,.35)
+        }
+        #confirmDeleteBtn:hover{background:#c0392b}
+        #cancelDeleteBtn{
+            background:transparent;border:1px solid #ecf0f1;border-radius:6px;padding:8px 27px;font-size:15px;color:#ecf0f1;
+            cursor:pointer;transition:all .2s
+        }
+        #cancelDeleteBtn:hover{background:rgba(255,255,255,.15)}
+        .error-message{
+            color:#ffeb3b;font-size:13px;margin-top:10px;display:none
+        }
+
+        /* 修改密码弹窗样式 */
+        #changePasswordPanel{
+            display:none;position:fixed;inset:0;background:rgba(10,25,40,.55);backdrop-filter:blur(4px);z-index:1000;
+            justify-content:center;align-items:center;animation:fadeIn .25s ease
+        }
+        #changePasswordPanel>div{
+            background:linear-gradient(145deg,#27ae60 0%,#2ecc71 100%);color:#fff;border-radius:14px;
+            padding:36px 30px 26px;min-width:320px;text-align:center;
+            box-shadow:0 8px 24px rgba(39,174,96,.45);position:relative;overflow:hidden;animation:zoomIn .3s ease
+        }
+        #changePasswordPanel .dec1,#changePasswordPanel .dec2{
+            position:absolute;background:rgba(255,255,255,.08);border-radius:50%;
+        }
+        #changePasswordPanel .dec1{top:-40px;right:-40px;width:80px;height:80px}
+        #changePasswordPanel .dec2{bottom:-30px;left:-30px;width:60px;height:60px}
+        #changePasswordPanel input[type="password"]{
+            width:100%;padding:10px;margin:10px 0;border:none;border-radius:6px;
+            background:rgba(255,255,255,.9);color:#333;font-size:14px
+        }
+        #changePasswordPanel input[type="password"]:focus{
+            outline:none;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.3)
+        }
+        #confirmChangeBtn{
+            background:#27ae60;border:none;border-radius:6px;padding:9px 28px;font-size:15px;font-weight:600;color:#fff;
+            margin-right:16px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(39,174,96,.35)
+        }
+        #confirmChangeBtn:hover{background:#229954}
+        #cancelChangeBtn{
+            background:transparent;border:1px solid #ecf0f1;border-radius:6px;padding:8px 27px;font-size:15px;color:#ecf0f1;
+            cursor:pointer;transition:all .2s
+        }
+        #cancelChangeBtn:hover{background:rgba(255,255,255,.15)}
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<!-- 顶部功能区 -->
+<div class="top-nav">
+    <div class="logo">iPin爱聘</div>
+    <div class="nav-links">
+        <a href="../display/jobseeker_info_display.html">个人中心</a>
+        <a href="#" onclick="showChangePassword()">修改密码</a>
+        <a href="#" onclick="showDeleteAccount()">注销账号</a>
+    </div>
+    <button class="operation-btn" onclick="logout()">退出登录</button>
+</div>
+
+<!-- 主内容区 -->
+<div class="container">
+    <div class="bubble-container">
+        <a href="../display/jobseeker_resume_displayInList.html" class="bubble-btn">
+            <div class="btn-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="btn-label">我的简历</div>
+        </a>
+        <a href="../display/jobseeker_position_searchInList.html" class="bubble-btn">
+            <div class="btn-icon"><i class="fas fa-briefcase"></i></div>
+            <div class="btn-label">职位搜索</div>
+        </a>
+        <a href="../display/jobseeker_corporate_searchInList.html" class="bubble-btn">
+            <div class="btn-icon"><i class="fas fa-building"></i></div>
+            <div class="btn-label">公司列表</div>
+        </a>
+        <a href="../display/jobseeker_myApplication_display.html" class="bubble-btn">
+            <div class="btn-icon"><i class="fas fa-list-alt"></i></div>
+            <div class="btn-label">我的申请</div>
+        </a>
+    </div>
+</div>
+
+<!-- 退出确认面板 -->
+<div id="logoutPanel">
+    <div class="logout-box">
+        <span class="dec1"></span>
+        <span class="dec2"></span>
+        <i class="fas fa-sign-out-alt icon"></i>
+        <div class="title">确定要退出登录吗？</div>
+        <button id="confirmLogoutBtn">确定</button>
+        <button id="cancelLogoutBtn">取消</button>
+    </div>
+</div>
+
+<!-- 修改密码弹窗 -->
+<div id="changePasswordPanel">
+    <div>
+        <span class="dec1"></span><span class="dec2"></span>
+        <i class="fas fa-key" style="font-size:26px;"></i>
+        <div style="font-size:19px;font-weight:600;margin:12px 0 15px">修改密码</div>
+        <div style="font-size:14px;margin-bottom:15px;opacity:0.9">请输入原密码和新密码</div>
+        <div style="font-size:12px;margin-bottom:15px;opacity:0.8;line-height:1.4">
+            新密码要求：8-100位，包含大小写字母、数字和特殊符号
+        </div>
+        <input type="password" id="oldPassword" placeholder="请输入原密码" />
+        <input type="password" id="newPassword" placeholder="请输入新密码" />
+        <div class="error-message" id="changePasswordError">原密码不正确，请重新输入</div>
+        <div style="margin-top:20px">
+            <button id="confirmChangeBtn">更改</button>
+            <button id="cancelChangeBtn">退出</button>
+        </div>
+    </div>
+</div>
+
+<!-- 注销账号确认弹窗 -->
+<div id="deleteAccountPanel">
+    <div>
+        <span class="dec1"></span><span class="dec2"></span>
+        <i class="fas fa-user-times" style="font-size:26px;"></i>
+        <div style="font-size:19px;font-weight:600;margin:12px 0 15px">确定要注销账号吗？</div>
+        <div style="font-size:14px;margin-bottom:15px;opacity:0.9">此操作不可恢复，请输入密码确认</div>
+        <input type="password" id="deletePassword" placeholder="请输入密码" />
+        <div class="error-message" id="passwordError">密码不正确，请重新输入</div>
+        <div style="margin-top:20px">
+            <button id="confirmDeleteBtn">是</button>
+            <button id="cancelDeleteBtn">否</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 退出登录逻辑，弹出确认面板
+    function logout() {
+        document.getElementById('logoutPanel').style.display = 'flex';
+    }
+    // 绑定确认和取消按钮事件
+    document.getElementById('confirmLogoutBtn').onclick = function() {
+        window.location.href = '../login/job_login.html';
+    };
+    document.getElementById('cancelLogoutBtn').onclick = function() {
+        document.getElementById('logoutPanel').style.display = 'none';
+    };
+
+    /* 注销账号 */
+    function showDeleteAccount(){
+        document.getElementById('deleteAccountPanel').style.display='flex';
+        document.getElementById('deletePassword').value = '';
+        document.getElementById('passwordError').style.display = 'none';
+    }
+
+    document.getElementById('confirmDeleteBtn').onclick=()=>{
+        const password = document.getElementById('deletePassword').value;
+        if (!password) {
+            document.getElementById('passwordError').innerText = '请输入密码';
+            document.getElementById('passwordError').style.display = 'block';
+            return;
+        }
+
+        // 发送AJAX请求验证密码并删除账号
+        fetch('../ApplicantDeleteAccountServlet', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'deletePassword=' + encodeURIComponent(password)
+        })
+            .then(response => response.text())
+            .then(result => {
+                if (result === 'success') {
+                    alert('账号注销成功！');
+                    window.location.href='../login/job_login.html?logout=1';
+                } else if (result === 'wrong_password') {
+                    document.getElementById('passwordError').innerText = '密码不正确，请重新输入';
+                    document.getElementById('passwordError').style.display = 'block';
+                    document.getElementById('deletePassword').value = '';
+                    document.getElementById('deletePassword').focus();
+                } else {
+                    alert('注销失败，请稍后重试');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('网络错误，请稍后重试');
+            });
+    };
+
+    document.getElementById('cancelDeleteBtn').onclick=()=>{
+        document.getElementById('deleteAccountPanel').style.display='none';
+    };
+
+    // 回车键提交密码
+    document.getElementById('deletePassword').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('confirmDeleteBtn').click();
+        }
+    });
+
+    /* 修改密码 */
+    function showChangePassword(){
+        document.getElementById('changePasswordPanel').style.display='flex';
+        document.getElementById('oldPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('changePasswordError').style.display = 'none';
+    }
+
+    document.getElementById('confirmChangeBtn').onclick=()=>{
+        const oldPassword = document.getElementById('oldPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+
+        if (!oldPassword || !newPassword) {
+            document.getElementById('changePasswordError').innerText = '请填写完整信息';
+            document.getElementById('changePasswordError').style.display = 'block';
+            return;
+        }
+
+        // 密码复杂度验证
+        const passwordValidation = validatePassword(newPassword);
+        if (!passwordValidation.isValid) {
+            document.getElementById('changePasswordError').innerText = passwordValidation.message;
+            document.getElementById('changePasswordError').style.display = 'block';
+            return;
+        }
+
+        // 发送AJAX请求修改密码
+        fetch('../ApplicantChangePasswordServlet', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'oldPassword=' + encodeURIComponent(oldPassword) + '&newPassword=' + encodeURIComponent(newPassword)
+        })
+            .then(response => response.text())
+            .then(result => {
+                if (result === 'success') {
+                    alert('密码修改成功！请重新登录');
+                    window.location.href='../login/job_login.html?logout=1';
+                } else if (result === 'wrong_password') {
+                    document.getElementById('changePasswordError').innerText = '原密码不正确，请重新输入';
+                    document.getElementById('changePasswordError').style.display = 'block';
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('oldPassword').focus();
+                } else if (result === 'password_invalid') {
+                    document.getElementById('changePasswordError').innerText = '新密码不规范，请重新输入新密码';
+                    document.getElementById('changePasswordError').style.display = 'block';
+                    document.getElementById('newPassword').focus();
+                } else {
+                    alert('密码修改失败，请稍后重试');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('网络错误，请稍后重试');
+            });
+    };
+
+    document.getElementById('cancelChangeBtn').onclick=()=>{
+        document.getElementById('changePasswordPanel').style.display='none';
+    };
+
+    // 回车键提交修改密码
+    document.getElementById('oldPassword').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('newPassword').focus();
+        }
+    });
+
+    document.getElementById('newPassword').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('confirmChangeBtn').click();
+        }
+    });
+
+    // 密码复杂度验证函数
+    function validatePassword(password) {
+        // 检查长度
+        if (password.length < 8) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        if (password.length > 100) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        // 检查是否包含大写字母
+        if (!/[A-Z]/.test(password)) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        // 检查是否包含小写字母
+        if (!/[a-z]/.test(password)) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        // 检查是否包含数字
+        if (!/[0-9]/.test(password)) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        // 检查是否包含符号（特殊字符）
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+            return {
+                isValid: false,
+                message: '新密码不规范，请重新输入新密码'
+            };
+        }
+
+        return {
+            isValid: true,
+            message: '密码格式正确'
+        };
+    }
+</script>
+</body>
+</html>

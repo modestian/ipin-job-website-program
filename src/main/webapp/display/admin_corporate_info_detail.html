@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>iPin爱聘 - 企业详细信息</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:0;background:url('https://ts1.tc.mm.bing.net/th/id/R-C.ffabff96870aaa1a6018e68917c8191d?rik=Ye4PUBNpjgbagA&riu=http%3a%2f%2fdfiles.jiajiaoban.com%2fimg%2f2018%2f02%2f19%2f184745_5a8aab51bf068.jpg&ehk=k%2fMW%2bK3wv2dppAq3M6%2fVeJkF2ahTom2wD4UaBy0vVlM%3d&risl=&pid=ImgRaw&r=0') no-repeat center center/cover;min-height:100vh;color:#333}
+        body::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:0}
+        .header{background:#000;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.1);position:relative;z-index:10}
+        .header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(255,255,255,.3),rgba(255,255,255,.8),rgba(255,255,255,.3))}
+        .logo{font-size:22px;font-weight:bold;position:relative;padding-left:30px}
+        .logo::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:24px;height:24px;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>')no-repeat;background-size:contain}
+        .user-info{display:flex;align-items:center;gap:20px}
+        .user-info a{color:#fff;text-decoration:none;font-size:14px;padding:5px 10px;border-radius:4px;transition:.3s}
+        .user-info a:hover{background:rgba(255,255,255,.2)}
+        .main-content{padding:25px;background:transparent;position:relative;z-index:2}
+        .detail-container{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:30px;margin:0 auto;max-width:900px}
+        .detail-header{font-size:20px;font-weight:bold;color:#1565c0;margin-bottom:25px;padding-bottom:15px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+        .btn-group{display:flex;gap:10px}
+        .btn-primary{background:#1565c0;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-primary:hover{background:#0d47a1}
+        .btn-secondary{background:#f0f0f0;color:#333;border:none;padding:8px 18px;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+        .btn-secondary:hover{background:#e0e0e0}
+        .company-info{margin-bottom:20px}
+        .info-row{display:flex;flex-wrap:wrap;margin-bottom:15px}
+        .info-item{flex:1 1 50%;padding:5px 0}
+        .info-label{font-weight:bold;color:#555;width:120px;display:inline-block}
+        .info-value{color:#333}
+        .company-description{margin-top:20px}
+        .description-title{font-weight:bold;font-size:16px;color:#1565c0;margin-bottom:10px}
+        .description-content{line-height:1.6;padding:15px;background:#f9f9fc;border-radius:6px;min-height:100px}
+        .loading-container{display:flex;justify-content:center;align-items:center;height:300px}
+        .loading-spinner{border:5px solid #f3f3f3;border-radius:50%;border-top:5px solid #1565c0;width:40px;height:40px;animation:spin 1s linear infinite}
+        @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+        .error-message{text-align:center;color:#e74c3c;padding:20px}
+        .size-1{color:#3498db} /* 小型企业 */
+        .size-2{color:#2ecc71} /* 中型企业 */
+        .size-3{color:#e67e22} /* 大型企业 */
+        .size-4{color:#9b59b6} /* 集团公司 */
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">iPin爱聘</div>
+    <div class="user-info">
+        <a href="../homepage/admin_homepage.html">返回主页</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="detail-container">
+        <div class="detail-header">
+            <span>企业详细信息</span>
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="btn-primary" onclick="window.location.href='admin_corporate_info_edit.html?company_id=' + getCompanyIdFromUrl()">
+                    <i class="fas fa-edit"></i> 编辑
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading-container">
+            <div class="loading-spinner"></div>
+        </div>
+
+        <div id="companyDetail" style="display: none;">
+            <div class="company-info" style="display: flex; align-items: flex-start; gap: 32px;">
+                <div style="flex: 1;">
+                    <div class="info-row">
+                        <div class="info-item">
+                            <span class="info-label">企业编号:</span>
+                            <span class="info-value" id="companyId">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">企业名称:</span>
+                            <span class="info-value" id="companyName">-</span>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-item">
+                            <span class="info-label">所在地区:</span>
+                            <span class="info-value" id="companyArea">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">企业规模:</span>
+                            <span class="info-value size-1" id="companySize">-</span>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-item">
+                            <span class="info-label">企业类型:</span>
+                            <span class="info-value" id="companyType">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">浏览次数:</span>
+                            <span class="info-value" id="viewCount">-</span>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-item">
+                            <span class="info-label">企业管理员ID:</span>
+                            <span class="info-value" id="userId">-</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="min-width: 160px; max-width: 220px; text-align: center;">
+                    <img id="companyImgDisplay" src="" alt="企业图片" style="width: 160px; height: 160px; object-fit: cover; border-radius: 8px; background: #f4f4f4; border: 1px solid #eee; display: none;"/>
+                    <div id="companyImgNone" style="color: #aaa; font-size: 14px; margin-top: 10px; display: none;">无企业图片</div>
+                </div>
+            </div>
+
+            <div class="company-description">
+                <div class="description-title">企业简介:</div>
+                <div class="description-content" id="companyBrief">-</div>
+            </div>
+        </div>
+
+        <div id="error" class="error-message" style="display: none;">
+            加载企业信息失败，请稍后重试。
+        </div>
+    </div>
+</div>
+
+<script>
+    // 企业规模文字映射
+    const sizeMap = {'100-500人':'中型企业', '50-100人':'小型企业', '500-1000人':'大型企业', '1000人以上':'集团公司'};
+    const sizeClassMap = {'100-500人':'size-2', '50-100人':'size-1', '500-1000人':'size-3', '1000人以上':'size-4'};
+
+    // 从URL获取企业ID参数
+    function getCompanyIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('company_id');
+    }
+
+    // 根据企业规模获取样式类
+    function getSizeClass(size) {
+        return sizeClassMap[size] || 'size-2';
+    }
+
+    // 加载企业详细信息
+    async function loadCompanyDetail() {
+        const companyId = getCompanyIdFromUrl();
+        if (!companyId) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').innerText = '未找到企业ID参数';
+            return;
+        }
+
+        try {
+            const response = await axios.get(`/ipin_war/admin_corporate_info_detail_servlet?companyId=${companyId}`);
+
+            if (response.data.success && response.data.data) {
+                const company = response.data.data;
+                document.getElementById('companyId').textContent = company.companyId || '-';
+                document.getElementById('companyName').textContent = company.name || '-';
+                document.getElementById('companyArea').textContent = company.area || '-';
+
+                // 设置企业规模（带颜色样式）
+                const sizeElement = document.getElementById('companySize');
+                const sizeText = sizeMap[company.size] || company.size || '未知';
+                const sizeClass = getSizeClass(company.size);
+                sizeElement.textContent = sizeText;
+                sizeElement.className = `info-value ${sizeClass}`;
+
+                document.getElementById('companyType').textContent = company.type || '-';
+                document.getElementById('viewCount').textContent = company.viewCount ;
+                document.getElementById('userId').textContent = company.userId || '-';
+                // 图片展示逻辑
+                const imgDisplay = document.getElementById('companyImgDisplay');
+                const imgNone = document.getElementById('companyImgNone');
+                if (company.companyImg && company.companyImg.trim() !== '') {
+                    imgDisplay.src = company.companyImg;
+                    imgDisplay.style.display = 'block';
+                    imgNone.style.display = 'none';
+                } else {
+                    imgDisplay.style.display = 'none';
+                    imgNone.style.display = 'block';
+                }
+                document.getElementById('companyBrief').textContent = company.brief || '暂无简介';
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('companyDetail').style.display = 'block';
+            } else {
+                throw new Error(response.data.message || '获取企业信息失败');
+            }
+        } catch (error) {
+            console.error('加载企业详情失败:', error);
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').innerText = `加载企业信息失败: ${error.message}`;
+        }
+    }
+
+    // 页面加载完成后加载企业信息
+    document.addEventListener('DOMContentLoaded', loadCompanyDetail);
+</script>
+</body>
+</html>
